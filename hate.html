@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Анонимные вещи</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="stylesheet" href="hate.css">
+</head>
+<body>
+
+  <div class="page-wrapper">
+    <header class="top-bar">
+      <div class="left-group">
+        <a href="index.html" class="back-link">← Назад</a>
+        <h1 class="page-title">Анонимные вещи</h1>
+      </div>
+
+      <button class="rules-btn" id="openRulesBtn">Правила</button>
+    </header>
+
+    <form class="message-form" id="messageForm">
+      <input type="text" id="messageInput" class="message-input" placeholder="Напиши сюда что-нибудь анонимно..." maxlength="140" required>
+      <button type="submit" class="send-btn">Отправить</button>
+    </form>
+
+    <div class="messages-wall" id="messagesWall"></div>
+  </div>
+
+  <div class="modal-overlay" id="rulesModal">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h2 class="modal-title">Правила страницы</h2>
+        <button class="close-btn" id="closeRulesBtn">✕</button>
+      </div>
+      <ul class="rules-list">
+        <li>1. Пожалуйста, меньше гадостей ^^</li>
+        <li>2. Без жесткого спама и флуда одинаковыми сообщениями</li>
+        <li>3. Запрещены запрещенные законом вещи и ссылки на вирусы</li>
+        <li>4. Уважай вайб этой страницы(или не уважай) </li>
+        <li>5. Если хочешь не анонимно - рядом подпиши кто это</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_n7zSeVNbd5GfCdLSAjlNkg_PzPyHK24';
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const form = document.getElementById('messageForm');
+    const input = document.getElementById('messageInput');
+    const wall = document.getElementById('messagesWall');
+    const openRulesBtn = document.getElementById('openRulesBtn');
+    const closeRulesBtn = document.getElementById('closeRulesBtn');
+    const rulesModal = document.getElementById('rulesModal');
+
+    let savedMessages = JSON.parse(localStorage.getItem('wersus_anon_messages')) || [];
+
+    function renderMessages() {
+      wall.innerHTML = '';
+      savedMessages.forEach(text => {
+        const pill = document.createElement('div');
+        pill.className = 'anon-pill';
+        pill.textContent = text;
+        wall.appendChild(pill);
+      });
+    }
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+
+      savedMessages.push(text);
+      localStorage.setItem('wersus_anon_messages', JSON.stringify(savedMessages));
+      input.value = '';
+      renderMessages();
+    });
+
+    openRulesBtn.addEventListener('click', () => {
+      rulesModal.classList.add('active');
+    });
+
+    closeRulesBtn.addEventListener('click', () => {
+      rulesModal.classList.remove('active');
+    });
+
+    rulesModal.addEventListener('click', (e) => {
+      if (e.target === rulesModal) {
+        rulesModal.classList.remove('active');
+      }
+    });
+
+    renderMessages();
+  </script>
+
+</body>
+</html>
