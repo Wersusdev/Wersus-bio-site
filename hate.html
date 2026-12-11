@@ -3,13 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Анонимки WersusDev</title>
+  <title>Анонимные вещи</title>
+  <link rel="icon" type="image/png" href="Images/icon.png">
   <link rel="preconnect" href="https://googleapis.com">
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com" rel="stylesheet">
   <link rel="stylesheet" href="hate.css">
-  <script src="https://unpkg.com" defer></script>
-  <link rel="icon" type="image/jpg" href="Images/icon.jpg">
 </head>
 <body>
 
@@ -17,7 +16,7 @@
     <header class="top-bar">
       <div class="left-group">
         <a href="index.html" class="back-link">← Назад</a>
-        <h1 class="page-title">Анонки Wersus Dev</h1>
+        <h1 class="page-title">Анонимные вещи</h1>
       </div>
 
       <button class="rules-btn" id="openRulesBtn">Правила</button>
@@ -66,7 +65,13 @@
       }
     });
 
-    window.addEventListener('DOMContentLoaded', () => {
+    const script = document.createElement('script');
+    script.src = 'https://unpkg.com' + '@supabase/supabase-js@2';
+    script.onload = initSupabase;
+    script.onerror = () => alert('Не удалось загрузить библиотеку Supabase с unpkg.com');
+    document.head.appendChild(script);
+
+    function initSupabase() {
       const SUPABASE_URL = 'https://' + 'eftfuvwbzireshgivyuo' + '.supabase.co';
       const SUPABASE_KEY = 'sb_publishable_n7zSevNbd5GfCdLSAj1Nxq_PzPyEK24';
       const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -83,7 +88,7 @@
           .order('created_at', { ascending: true });
 
         if (error) {
-          console.error(error);
+          alert('Ошибка чтения из базы: ' + error.message);
           return;
         }
 
@@ -112,8 +117,7 @@
         sendBtn.textContent = 'Отправить';
 
         if (error) {
-          alert('Ошибка при отправке: ' + error.message);
-          console.error(error);
+          alert('Ошибка отправки: ' + error.message);
           return;
         }
 
@@ -122,7 +126,7 @@
       });
 
       loadMessages();
-    });
+    }
   </script>
 
 </body>
