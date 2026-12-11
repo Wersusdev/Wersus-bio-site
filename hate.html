@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com" rel="stylesheet">
   <link rel="stylesheet" href="hate.css">
+  <script src="https://unpkg.com" defer></script>
 </head>
 <body>
 
@@ -23,7 +24,7 @@
 
     <form class="message-form" id="messageForm">
       <input type="text" id="messageInput" class="message-input" placeholder="Напиши сюда что-нибудь анонимно..." maxlength="140" required>
-      <button type="submit" class="send-btn">Отправить</button>
+      <button type="submit" class="send-btn" id="sendBtn">Отправить</button>
     </form>
 
     <div class="messages-wall" id="messagesWall"></div>
@@ -39,45 +40,16 @@
         <li>1. Пожалуйста, меньше гадостей ^^</li>
         <li>2. Без жесткого спама и флуда одинаковыми сообщениями</li>
         <li>3. Запрещены запрещенные законом вещи и ссылки на вирусы</li>
-        <li>4. Уважай вайб этой страницы(или не уважай) </li>
+        <li>4. Уважай вайб этой страницы(или не уважай)</li>
         <li>5. Если хочешь не анонимно - рядом подпиши кто это</li>
       </ul>
     </div>
   </div>
 
   <script>
-    const SUPABASE_URL = 'https://supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_n7zSeVNbd5GfCdLSAjlNkg_PzPyHK24';
-    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-    const form = document.getElementById('messageForm');
-    const input = document.getElementById('messageInput');
-    const wall = document.getElementById('messagesWall');
     const openRulesBtn = document.getElementById('openRulesBtn');
     const closeRulesBtn = document.getElementById('closeRulesBtn');
     const rulesModal = document.getElementById('rulesModal');
-
-    let savedMessages = JSON.parse(localStorage.getItem('wersus_anon_messages')) || [];
-
-    function renderMessages() {
-      wall.innerHTML = '';
-      savedMessages.forEach(text => {
-        const pill = document.createElement('div');
-        pill.className = 'anon-pill';
-        pill.textContent = text;
-        wall.appendChild(pill);
-      });
-    }
-
-    form.addEventListener('submit', function(e) {
-      e.preventDefault();
-      const text = input.value.trim();
-      if (!text) return;
-
-      savedMessages.push(text);
-      localStorage.setItem('wersus_anon_messages', JSON.stringify(savedMessages));
-      input.value = '';
-      renderMessages();
-    });
 
     openRulesBtn.addEventListener('click', () => {
       rulesModal.classList.add('active');
@@ -93,7 +65,65 @@
       }
     });
 
-    renderMessages();
+    window.addEventListener('DOMContentLoaded', () => {
+      if (!window.supabase) return;
+
+      const SUPABASE_URL = 'https://supabase.co';
+      const SUPABASE_KEY = 'sb_publishable_n7zSevNbd5GfCdLSAj1Nxq_PzPyEK24';
+      const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+      const form = document.getElementById('messageForm');
+      const input = document.getElementById('messageInput');
+      const sendBtn = document.getElementById('sendBtn');
+      const wall = document.getElementById('messagesWall');
+
+      async function loadMessages() {
+        const { data, error } = await db
+          .from('messages')
+          .select('*')
+          .order('created_at', { ascending: true });
+
+        if (error) {
+          console.error(error);
+          return;
+        }
+
+        wall.innerHTML = '';
+        data.forEach(item => {
+          const pill = document.createElement('div');
+          pill.className = 'anon-pill';
+          pill.textContent = item.text;
+          wall.appendChild(pill);
+        });
+      }
+
+      form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const text = input.value.trim();
+        if (!text) return;
+
+        sendBtn.disabled = true;
+        sendBtn.textContent = '...';
+
+        const { error } = await db
+          .from('messages')
+          .insert([{ text: text }]);
+
+        sendBtn.disabled = false;
+        sendBtn.textContent = 'Отправить';
+
+        if (error) {
+          alert('Ошибка при отправке: ' + error.message);
+          console.error(error);
+          return;
+        }
+
+        input.value = '';
+        loadMessages();
+      });
+
+      loadMessages();
+    });
   </script>
 
 </body>
