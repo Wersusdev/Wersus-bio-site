@@ -65,8 +65,9 @@
       }
     });
 
-    const API_URL = 'https://' + 'eftfuvwbzireshgivyuo' + '.supabase.co/rest/v1/messages';
-    const API_KEY = 'sb_publishable_n7zSevNbd5GfCdLSAj1Nxq_PzPyEK24';
+    const PROJECT_URL = 'https://' + 'eftfuvwbzlreshgivyuo' + '.supabase.co';
+    const API_URL = PROJECT_URL + '/rest/v1/messages';
+    const API_KEY = 'sb_publishable_n7zSeVNbd5GfCdLSAjlNkg_PzPyHK24';
 
     const form = document.getElementById('messageForm');
     const input = document.getElementById('messageInput');
@@ -77,8 +78,7 @@
       try {
         const res = await fetch(API_URL + '?select=*&order=created_at.asc', {
           headers: {
-            'apikey': API_KEY,
-            'Authorization': 'Bearer ' + API_KEY
+            'apikey': API_KEY
           }
         });
         const data = await res.json();
@@ -109,7 +109,6 @@
           method: 'POST',
           headers: {
             'apikey': API_KEY,
-            'Authorization': 'Bearer ' + API_KEY,
             'Content-Type': 'application/json',
             'Prefer': 'return=minimal'
           },
