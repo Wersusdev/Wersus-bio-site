@@ -65,32 +65,24 @@
       }
     });
 
-    const script = document.createElement('script');
-    script.src = 'https://unpkg.com' + '@supabase/supabase-js@2';
-    script.onload = initSupabase;
-    script.onerror = () => alert('Не удалось загрузить библиотеку Supabase с unpkg.com');
-    document.head.appendChild(script);
+    const API_URL = 'https://' + 'eftfuvwbzireshgivyuo' + '.supabase.co/rest/v1/messages';
+    const API_KEY = 'sb_publishable_n7zSevNbd5GfCdLSAj1Nxq_PzPyEK24';
 
-    function initSupabase() {
-      const SUPABASE_URL = 'https://' + 'eftfuvwbzireshgivyuo' + '.supabase.co';
-      const SUPABASE_KEY = 'sb_publishable_n7zSevNbd5GfCdLSAj1Nxq_PzPyEK24';
-      const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const form = document.getElementById('messageForm');
+    const input = document.getElementById('messageInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const wall = document.getElementById('messagesWall');
 
-      const form = document.getElementById('messageForm');
-      const input = document.getElementById('messageInput');
-      const sendBtn = document.getElementById('sendBtn');
-      const wall = document.getElementById('messagesWall');
-
-      async function loadMessages() {
-        const { data, error } = await db
-          .from('messages')
-          .select('*')
-          .order('created_at', { ascending: true });
-
-        if (error) {
-          alert('Ошибка чтения из базы: ' + error.message);
-          return;
-        }
+    async function loadMessages() {
+      try {
+        const res = await fetch(API_URL + '?select=*&order=created_at.asc', {
+          headers: {
+            'apikey': API_KEY,
+            'Authorization': 'Bearer ' + API_KEY
+          }
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Ошибка загрузки');
 
         wall.innerHTML = '';
         data.forEach(item => {
@@ -99,34 +91,47 @@
           pill.textContent = item.text;
           wall.appendChild(pill);
         });
+      } catch (err) {
+        alert('Ошибка чтения: ' + err.message);
       }
+    }
 
-      form.addEventListener('submit', async function(e) {
-        e.preventDefault();
-        const text = input.value.trim();
-        if (!text) return;
+    form.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
 
-        sendBtn.disabled = true;
-        sendBtn.textContent = '...';
+      sendBtn.disabled = true;
+      sendBtn.textContent = '...';
 
-        const { error } = await db
-          .from('messages')
-          .insert([{ text: text }]);
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: {
+            'apikey': API_KEY,
+            'Authorization': 'Bearer ' + API_KEY,
+            'Content-Type': 'application/json',
+            'Prefer': 'return=minimal'
+          },
+          body: JSON.stringify({ text: text })
+        });
 
-        sendBtn.disabled = false;
-        sendBtn.textContent = 'Отправить';
-
-        if (error) {
-          alert('Ошибка отправки: ' + error.message);
-          return;
+        if (!res.ok) {
+          const errData = await res.json();
+          throw new Error(errData.message || 'Ошибка отправки');
         }
 
         input.value = '';
-        loadMessages();
-      });
+        await loadMessages();
+      } catch (err) {
+        alert('Ошибка отправки: ' + err.message);
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.textContent = 'Отправить';
+      }
+    });
 
-      loadMessages();
-    }
+    loadMessages();
   </script>
 
 </body>
