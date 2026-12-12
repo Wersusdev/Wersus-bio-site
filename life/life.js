@@ -110,13 +110,6 @@ async function loadPhotos() {
       img.className = 'photo-img';
       card.appendChild(img);
 
-      if (item.comment && item.comment.trim() !== '') {
-        const commentOverlay = document.createElement('div');
-        commentOverlay.className = 'photo-comment-overlay';
-        commentOverlay.textContent = item.comment;
-        card.appendChild(commentOverlay);
-      }
-
       if (accessToken) {
         const controls = document.createElement('div');
         controls.className = 'photo-controls';
@@ -138,6 +131,14 @@ async function loadPhotos() {
 
       wrapper.appendChild(meta);
       wrapper.appendChild(card);
+
+      if (item.comment && item.comment.trim() !== '') {
+        const commentBelow = document.createElement('div');
+        commentBelow.className = 'photo-comment-below';
+        commentBelow.textContent = item.comment;
+        wrapper.appendChild(commentBelow);
+      }
+
       photosGrid.appendChild(wrapper);
     });
   } catch (err) {
