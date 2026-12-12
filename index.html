@@ -3,9 +3,6 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <link rel="icon" type="image/jpg" href="Images/icon.jpg">
   <title>WERSUSDEV BIO</title>
@@ -13,9 +10,26 @@
 <body>
 
   <div class="container">
-    <div class="buttons-row">
-      <a href="#" class="pill-btn btn-wersus">Wersus</a>
-      <a href="hate.html" class="pill-btn btn-hate">Написать гадость(CLICK)</a>
+    <div class="top-nav-section">
+      <div class="nav-hint-bar">
+        Все кнопки на этом сайте кликабельны!
+      </div>
+
+      <div class="nav-buttons-row">
+        <div class="main-nav-col">
+          <a href="index.html" class="nav-pill">Главная</a>
+          <button class="login-sub-btn" id="adminToggleBtn">Вход</button>
+          <div class="admin-sub-controls" id="adminSubControls" style="display: none;">
+            <button class="login-sub-btn" id="openCreateUpdateBtn">+ Обнова</button>
+            <button class="login-sub-btn logout-sub-btn" id="logoutBtn">Выйти</button>
+          </div>
+        </div>
+
+        <a href="hate/hate.html" class="nav-pill nav-pill-wide">Напиши гадость!(CLICK)</a>
+        <a href="life/life.html" class="nav-pill">Жизнь</a>
+        <a href="posts/posts.html" class="nav-pill">Мои посты</a>
+
+      </div>
     </div>
 
     <div class="bio-section">
@@ -71,9 +85,20 @@
       <h2 class="section-title">Кликабельные ссылки на мои аккаунты</h2>
       
       <div class="links-row">
-        <a href="https://github.com/Wersusdev" class="social-pill" target="_blank">Github</a>
-        <a href="https://vk.ru/w3rsus" class="social-pill" target="_blank">VK</a>
-        <a href="https://t.me/w33rsus" class="social-pill" target="_blank">Main Tg</a>
+        <a href="https://github.com/Wersusdev" class="social-pill" target="_blank">
+          <img src="Images/7.png" alt="Github" class="social-bg">
+          <span class="social-text">Github</span>
+        </a>
+
+        <a href="https://vk.ru/w3rsus" class="social-pill" target="_blank">
+          <img src="Images/5.png" alt="VK" class="social-bg">
+          <span class="social-text">VK</span>
+        </a>
+
+        <a href="https://t.me/w33rsus" class="social-pill" target="_blank">
+          <img src="Images/6.png" alt="Main Telegram" class="social-bg">
+          <span class="social-text">Main Telegram</span>
+        </a>
       </div>
     </div>
 
@@ -98,10 +123,38 @@
       </div>
     </div>
 
-    <div class="outro-section">
-      <p class="outro-text">
-        В будущем времени буду завозить сюда что-то, обновлять и поддерживать жизнь на этой странице
-      </p>
+    <div class="updates-section">
+      <div class="updates-header-pill">Обновления</div>
+      <div class="updates-grid" id="updatesGrid"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="loginModal">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h2 class="modal-title">Вход для владельца</h2>
+        <button class="close-btn" id="closeLoginBtn">✕</button>
+      </div>
+      <form id="loginForm" class="modal-form">
+        <input type="email" id="adminEmail" class="modal-input" placeholder="Email" required>
+        <input type="password" id="adminPassword" class="modal-input" placeholder="Пароль" required>
+        <button type="submit" class="modal-submit-btn">Войти</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="updateModal">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h2 class="modal-title" id="updateModalTitle">Новое обновление</h2>
+        <button class="close-btn" id="closeUpdateModalBtn">✕</button>
+      </div>
+      <form id="updateForm" class="modal-form">
+        <input type="hidden" id="editUpdateId">
+        <input type="text" id="updateDateInput" class="modal-input" placeholder="Дата (например: 12.12.2026)" required>
+        <textarea id="updateContentInput" class="modal-textarea" placeholder="Что обновилось..." rows="4" required></textarea>
+        <button type="submit" class="modal-submit-btn" id="saveUpdateBtn">Опубликовать</button>
+      </form>
     </div>
   </div>
 
@@ -109,5 +162,6 @@
     <p class="footer-text">Wersus, copyright???</p>
   </footer>
 
+  <script src="index.js"></script>
 </body>
 </html>

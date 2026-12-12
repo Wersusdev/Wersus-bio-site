@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="posts.css">
+  <link rel="icon" type="image/jpg" href="../Images/icon.jpg">
+  <title>Мои посты — WERSUSDEV</title>
+</head>
+<body>
+
+  <div class="page-wrapper">
+    <header class="top-header">
+      <a href="../index.html" class="back-btn">На главную</a>
+      <div class="title-pill">Мои посты</div>
+      <button class="admin-toggle-btn" id="adminToggleBtn">Вход</button>
+    </header>
+
+    <div class="subtitle-pill">
+      Помимо телеграмм канала можно же вести и сайт, не так ли?
+    </div>
+
+    <div class="admin-panel" id="adminPanel" style="display: none;">
+      <button id="openCreateModalBtn" class="create-post-btn">+ Новый пост</button>
+      <button id="logoutBtn" class="logout-btn">Выйти</button>
+    </div>
+
+    <div class="posts-grid" id="postsGrid"></div>
+  </div>
+
+  <div class="modal-overlay" id="loginModal">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h2 class="modal-title">Вход для владельца</h2>
+        <button class="close-btn" id="closeLoginBtn">✕</button>
+      </div>
+      <form id="loginForm" class="modal-form">
+        <input type="email" id="adminEmail" class="modal-input" placeholder="Email" required>
+        <input type="password" id="adminPassword" class="modal-input" placeholder="Пароль" required>
+        <button type="submit" class="modal-submit-btn">Войти</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="postModal">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h2 class="modal-title" id="postModalTitle">Новый пост</h2>
+        <button class="close-btn" id="closePostModalBtn">✕</button>
+      </div>
+      <form id="postForm" class="modal-form">
+        <input type="hidden" id="editPostId">
+        <input type="text" id="postDateInput" class="modal-input" placeholder="Дата (например: 12.12.2026)" required>
+        <input type="text" id="postMoodInput" class="modal-input" placeholder="Настроение (например: спокойное)" required>
+        <textarea id="postContentInput" class="modal-textarea" placeholder="Текст поста..." rows="5" required></textarea>
+        <button type="submit" class="modal-submit-btn" id="savePostBtn">Опубликовать</button>
+      </form>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <p class="footer-text">Wersus, copyright???</p>
+  </footer>
+
+  <script src="posts.js"></script>
+</body>
+</html>
