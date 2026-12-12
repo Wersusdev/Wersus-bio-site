@@ -9,7 +9,6 @@ body {
   display: flex;
   flex-direction: column;
   background-image: url(../Images/1.jpg);
-
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -82,7 +81,6 @@ body {
   transition: transform 0.3s ease, color 0.3s ease;
 }
 
-
 .admin-toggle-btn:hover {
   color: #FFFFFF;
   transform: scale(1.08);
@@ -127,6 +125,19 @@ body {
   font-size: 18px;
 }
 
+.comment-input {
+  height: 46px;
+  background-color: #262626;
+  border: 2px solid #000000;
+  border-radius: 50px;
+  padding: 0 20px;
+  color: #FFFFFF;
+  font-family: 'Anonymous Pro', monospace;
+  font-size: 18px;
+  outline: none;
+  min-width: 260px;
+}
+
 .upload-btn,
 .logout-btn {
   border: 2px solid #000000;
@@ -163,6 +174,19 @@ body {
   gap: 50px;
 }
 
+.photo-item-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.photo-meta {
+  color: #DDDDDD;
+  font-size: 20px;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+}
+
 .photo-card {
   position: relative;
   width: 390px;
@@ -188,20 +212,45 @@ body {
   object-fit: cover;
 }
 
-.delete-photo-btn {
+.photo-comment-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  padding: 28px 35px 14px 35px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.45) 60%, transparent 100%);
+  color: #FFFFFF;
+  font-size: 20px;
+  text-align: center;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+  word-break: break-word;
+}
+
+.photo-controls {
   position: absolute;
   top: 15px;
   right: 25px;
-  width: 42px;
-  height: 42px;
+  display: flex;
+  gap: 8px;
+  z-index: 5;
+}
+
+.photo-ctrl-btn {
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   background-color: rgba(0, 0, 0, 0.8);
   color: #FFFFFF;
   border: 2px solid #FFFFFF;
-  font-size: 20px;
+  font-size: 17px;
   cursor: pointer;
-  z-index: 5;
   transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.edit-photo-btn:hover {
+  background-color: #3a6ea5;
+  transform: scale(1.1);
 }
 
 .delete-photo-btn:hover {
