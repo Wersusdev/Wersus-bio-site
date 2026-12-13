@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="posts.css">
+  <link rel="stylesheet" href="posts.css?v=4">
   <link rel="icon" type="image/jpg" href="../Images/icon.jpg">
-  <title>Посты WersusDev</title>
+  <title>Посты — WERSUSDEV</title>
 </head>
 <body>
 
   <div class="page-wrapper">
     <header class="top-header">
       <a href="../index.html" class="back-btn">На главную</a>
-      <div class="title-pill">Мои посты</div>
+      <div class="title-pill">Посты</div>
       <button class="admin-toggle-btn" id="adminToggleBtn">Вход</button>
     </header>
 
@@ -26,6 +26,11 @@
     </div>
 
     <div class="posts-grid" id="postsGrid"></div>
+
+    <div class="comments-section">
+      <h2 class="comments-title">Комментарии</h2>
+      <div class="comments-wall" id="commentsWall"></div>
+    </div>
   </div>
 
   <div class="modal-overlay" id="loginModal">
@@ -50,10 +55,29 @@
       </div>
       <form id="postForm" class="modal-form">
         <input type="hidden" id="editPostId">
-        <input type="text" id="postDateInput" class="modal-input" placeholder="Дата (например: 12.12.2026)" required>
+        <input type="hidden" id="existingImageUrl">
+        <input type="text" id="postDateInput" class="modal-input" placeholder="Дата (например: 13.12.2026 14:00)" required>
         <input type="text" id="postMoodInput" class="modal-input" placeholder="Настроение (например: спокойное)" required>
-        <textarea id="postContentInput" class="modal-textarea" placeholder="Текст поста..." rows="5" required></textarea>
+        <input type="file" id="postImageInput" accept="image/*" class="file-input">
+        <textarea id="postContentInput" class="modal-textarea" placeholder="Текст поста (можно оставить пустым, если есть картинка)..." rows="4"></textarea>
         <button type="submit" class="modal-submit-btn" id="savePostBtn">Опубликовать</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="commentsModal">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h2 class="modal-title" id="commentsModalTitle">Комментарий к посту</h2>
+        <button class="close-btn" id="closeCommentsModalBtn">✕</button>
+      </div>
+
+      <form id="commentForm" class="modal-form">
+        <input type="hidden" id="commentPostId">
+        <input type="hidden" id="commentPostNum">
+        <input type="text" id="commentAuthorInput" class="modal-input" placeholder="Твой ник (пусто = AnonUser)" maxlength="30">
+        <textarea id="commentTextInput" class="modal-textarea" placeholder="Написать комментарий..." rows="3" maxlength="200" required></textarea>
+        <button type="submit" class="modal-submit-btn" id="sendCommentBtn">Отправить</button>
       </form>
     </div>
   </div>
@@ -62,6 +86,6 @@
     <p class="footer-text">Wersus, copyright???</p>
   </footer>
 
-  <script src="posts.js"></script>
+  <script src="posts.js?v=4"></script>
 </body>
 </html>

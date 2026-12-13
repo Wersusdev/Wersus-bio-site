@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=5">
   <link rel="icon" type="image/jpg" href="Images/icon.jpg">
   <title>WersusDev BIO</title>
 </head>
@@ -16,19 +16,15 @@
       </div>
 
       <div class="nav-buttons-row">
-        <div class="main-nav-col">
-          <a href="index.html" class="nav-pill">Главная</a>
-          <button class="login-sub-btn" id="adminToggleBtn">Вход</button>
-          <div class="admin-sub-controls" id="adminSubControls" style="display: none;">
-            <button class="login-sub-btn" id="openCreateUpdateBtn">+ Обнова</button>
-            <button class="login-sub-btn logout-sub-btn" id="logoutBtn">Выйти</button>
-          </div>
-        </div>
-
+        <a href="index.html" class="nav-pill">Главная</a>
         <a href="hate/hate.html" class="nav-pill nav-pill-wide">Напиши гадость!(CLICK)</a>
-        <a href="life/life.html" class="nav-pill">Жизнь</a>
         <a href="posts/posts.html" class="nav-pill">Мои посты</a>
 
+        <button class="login-pill-btn" id="adminToggleBtn">Вход</button>
+        <div class="admin-inline-controls" id="adminSubControls" style="display: none;">
+          <button class="login-pill-btn" id="openCreateUpdateBtn">+ Обнова</button>
+          <button class="login-pill-btn logout-pill-btn" id="logoutBtn">Выйти</button>
+        </div>
       </div>
     </div>
 
@@ -85,17 +81,17 @@
       <h2 class="section-title">Кликабельные ссылки на мои аккаунты</h2>
       
       <div class="links-row">
-        <a href="https://github.com/Wersusdev" class="social-pill" target="_blank">
+        <a href="https://github.com" class="social-pill" target="_blank">
           <img src="Images/7.png" alt="Github" class="social-bg">
           <span class="social-text">Github</span>
         </a>
 
-        <a href="https://vk.ru/w3rsus" class="social-pill" target="_blank">
+        <a href="https://vk.ru" class="social-pill" target="_blank">
           <img src="Images/5.png" alt="VK" class="social-bg">
           <span class="social-text">VK</span>
         </a>
 
-        <a href="https://t.me/w33rsus" class="social-pill" target="_blank">
+        <a href="https://t.me" class="social-pill" target="_blank">
           <img src="Images/6.png" alt="Main Telegram" class="social-bg">
           <span class="social-text">Main Telegram</span>
         </a>
@@ -151,7 +147,7 @@
       </div>
       <form id="updateForm" class="modal-form">
         <input type="hidden" id="editUpdateId">
-        <input type="text" id="updateDateInput" class="modal-input" placeholder="Дата (например: 12.12.2026)" required>
+        <input type="text" id="updateDateInput" class="modal-input" placeholder="Дата (например: 13.12.2026)" required>
         <textarea id="updateContentInput" class="modal-textarea" placeholder="Что обновилось..." rows="4" required></textarea>
         <button type="submit" class="modal-submit-btn" id="saveUpdateBtn">Опубликовать</button>
       </form>
@@ -162,6 +158,6 @@
     <p class="footer-text">Wersus, copyright???</p>
   </footer>
 
-  <script src="index.js"></script>
+  <script src="index.js?v=5"></script>
 </body>
 </html>

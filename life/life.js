@@ -7,6 +7,7 @@ const PROJECT_URL = 'https://' + 'eftfuvwbzlreshgivyuo' + '.supabase.co';
 const API_KEY = 'sb_publishable_n7zSeVNbd5GfCdLSAjlNkg_PzPyHK24';
 
 let accessToken = localStorage.getItem('wersus_admin_token') || null;
+let viewedItems = JSON.parse(sessionStorage.getItem('viewed_life') || '[]');
 
 const adminToggleBtn = document.getElementById('adminToggleBtn');
 const adminPanel = document.getElementById('adminPanel');
@@ -81,6 +82,31 @@ logoutBtn.addEventListener('click', () => {
   updateAdminUI();
 });
 
+const viewObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const id = Number(entry.target.dataset.id);
+      if (!viewedItems.includes(id)) {
+        viewedItems.push(id);
+        sessionStorage.setItem('viewed_life', JSON.stringify(viewedItems));
+
+        const viewSpan = entry.target.querySelector('.view-count');
+        if (viewSpan) viewSpan.textContent = Number(viewSpan.textContent) + 1;
+
+        fetch(PROJECT_URL + '/rest/v1/rpc/increment_view', {
+          method: 'POST',
+          headers: {
+            'apikey': API_KEY,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ table_name: 'life_photos', row_id: id })
+        });
+      }
+      viewObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.5 });
+
 async function loadPhotos() {
   try {
     const res = await fetch(PROJECT_URL + '/rest/v1/life_photos?select=*&order=created_at.desc', {
@@ -97,6 +123,7 @@ async function loadPhotos() {
 
       const wrapper = document.createElement('div');
       wrapper.className = 'photo-item-wrapper';
+      wrapper.dataset.id = item.id;
 
       const meta = document.createElement('div');
       meta.className = 'photo-meta';
@@ -139,7 +166,13 @@ async function loadPhotos() {
         wrapper.appendChild(commentBelow);
       }
 
+      const viewsBox = document.createElement('div');
+      viewsBox.className = 'views-box';
+      viewsBox.innerHTML = '<span class="view-count">' + (item.views || 0) + '</span> 👁️';
+      wrapper.appendChild(viewsBox);
+
       photosGrid.appendChild(wrapper);
+      viewObserver.observe(wrapper);
     });
   } catch (err) {
     console.error(err);

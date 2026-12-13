@@ -1,7 +1,13 @@
+const f = document.createElement('link');
+f.rel = 'stylesheet';
+f.href = 'https://fonts.' + 'googleapis.' + 'com/css2?family=Anonymous+Pro:wght@400;700&display=swap';
+document.head.appendChild(f);
+
 const PROJECT_URL = 'https://' + 'eftfuvwbzlreshgivyuo' + '.supabase.co';
 const API_KEY = 'sb_publishable_n7zSeVNbd5GfCdLSAjlNkg_PzPyHK24';
 
 let accessToken = localStorage.getItem('wersus_admin_token') || null;
+let viewedPosts = JSON.parse(sessionStorage.getItem('viewed_posts') || '[]');
 
 const adminToggleBtn = document.getElementById('adminToggleBtn');
 const adminPanel = document.getElementById('adminPanel');
@@ -16,18 +22,33 @@ const openCreateModalBtn = document.getElementById('openCreateModalBtn');
 const closePostModalBtn = document.getElementById('closePostModalBtn');
 const postForm = document.getElementById('postForm');
 const editPostId = document.getElementById('editPostId');
+const existingImageUrl = document.getElementById('existingImageUrl');
 const postDateInput = document.getElementById('postDateInput');
 const postMoodInput = document.getElementById('postMoodInput');
+const postImageInput = document.getElementById('postImageInput');
 const postContentInput = document.getElementById('postContentInput');
 const savePostBtn = document.getElementById('savePostBtn');
 const postsGrid = document.getElementById('postsGrid');
 
-function getTodayDate() {
+const commentsWall = document.getElementById('commentsWall');
+const commentsModal = document.getElementById('commentsModal');
+const commentsModalTitle = document.getElementById('commentsModalTitle');
+const closeCommentsModalBtn = document.getElementById('closeCommentsModalBtn');
+const commentForm = document.getElementById('commentForm');
+const commentPostId = document.getElementById('commentPostId');
+const commentPostNum = document.getElementById('commentPostNum');
+const commentAuthorInput = document.getElementById('commentAuthorInput');
+const commentTextInput = document.getElementById('commentTextInput');
+const sendCommentBtn = document.getElementById('sendCommentBtn');
+
+function getNowDateTime() {
   const now = new Date();
   const dd = String(now.getDate()).padStart(2, '0');
   const mm = String(now.getMonth() + 1).padStart(2, '0');
   const yyyy = now.getFullYear();
-  return dd + '.' + mm + '.' + yyyy;
+  const hh = String(now.getHours()).padStart(2, '0');
+  const min = String(now.getMinutes()).padStart(2, '0');
+  return dd + '.' + mm + '.' + yyyy + ' ' + hh + ':' + min;
 }
 
 function updateAdminUI() {
@@ -39,6 +60,7 @@ function updateAdminUI() {
     adminPanel.style.display = 'none';
   }
   loadPosts();
+  loadAllComments();
 }
 
 adminToggleBtn.addEventListener('click', () => {
@@ -84,10 +106,12 @@ logoutBtn.addEventListener('click', () => {
 
 openCreateModalBtn.addEventListener('click', () => {
   editPostId.value = '';
+  existingImageUrl.value = '';
   postModalTitle.textContent = 'Новый пост';
   savePostBtn.textContent = 'Опубликовать';
-  postDateInput.value = getTodayDate();
+  postDateInput.value = getNowDateTime();
   postMoodInput.value = '';
+  postImageInput.value = '';
   postContentInput.value = '';
   postModal.classList.add('active');
 });
@@ -98,13 +122,40 @@ closePostModalBtn.addEventListener('click', () => {
 
 function openEditModal(post) {
   editPostId.value = post.id;
+  existingImageUrl.value = post.image_url || '';
   postModalTitle.textContent = 'Редактировать пост';
   savePostBtn.textContent = 'Сохранить';
   postDateInput.value = post.post_date;
   postMoodInput.value = post.mood;
-  postContentInput.value = post.content;
+  postImageInput.value = '';
+  postContentInput.value = post.content || '';
   postModal.classList.add('active');
 }
+
+const postViewObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const id = Number(entry.target.dataset.id);
+      if (!viewedPosts.includes(id)) {
+        viewedPosts.push(id);
+        sessionStorage.setItem('viewed_posts', JSON.stringify(viewedPosts));
+
+        const viewSpan = entry.target.querySelector('.view-count');
+        if (viewSpan) viewSpan.textContent = Number(viewSpan.textContent) + 1;
+
+        fetch(PROJECT_URL + '/rest/v1/rpc/increment_view', {
+          method: 'POST',
+          headers: {
+            'apikey': API_KEY,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ table_name: 'posts', row_id: id })
+        });
+      }
+      postViewObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.5 });
 
 async function loadPosts() {
   try {
@@ -115,13 +166,27 @@ async function loadPosts() {
     if (!res.ok) throw new Error(data.message || 'Ошибка загрузки постов');
 
     postsGrid.innerHTML = '';
+    const total = data.length;
 
-    data.forEach(post => {
+    data.forEach((post, index) => {
+      const postNumber = total - index;
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'post-item-wrapper';
+      if (post.content && post.content.trim().length > 180) {
+        wrapper.classList.add('post-item-wide');
+      }
+      wrapper.dataset.id = post.id;
+      
       const card = document.createElement('div');
       card.className = 'post-card';
 
       const header = document.createElement('div');
       header.className = 'post-card-header';
+
+      const numEl = document.createElement('div');
+      numEl.className = 'post-number';
+      numEl.textContent = 'Пост #' + postNumber;
 
       const dateEl = document.createElement('div');
       dateEl.className = 'post-date';
@@ -131,15 +196,35 @@ async function loadPosts() {
       moodEl.className = 'post-mood';
       moodEl.textContent = 'Настроение: ' + post.mood;
 
+      header.appendChild(numEl);
       header.appendChild(dateEl);
       header.appendChild(moodEl);
 
-      const bodyEl = document.createElement('div');
-      bodyEl.className = 'post-body';
-      bodyEl.textContent = post.content;
+      const contentArea = document.createElement('div');
+      contentArea.className = 'post-content-area';
+
+      if (post.image_url) {
+        const imgEl = document.createElement('img');
+        imgEl.src = post.image_url;
+        imgEl.className = 'post-image';
+        contentArea.appendChild(imgEl);
+      }
+
+      if (post.content && post.content.trim() !== '') {
+        const bodyEl = document.createElement('div');
+        bodyEl.className = 'post-body';
+        bodyEl.textContent = post.content;
+        contentArea.appendChild(bodyEl);
+      }
+
+      const commentBtn = document.createElement('button');
+      commentBtn.className = 'open-comments-btn';
+      commentBtn.textContent = 'Оставить комментарий';
+      commentBtn.onclick = () => openCommentFormModal(post.id, postNumber);
 
       card.appendChild(header);
-      card.appendChild(bodyEl);
+      card.appendChild(contentArea);
+      card.appendChild(commentBtn);
 
       if (accessToken) {
         const controls = document.createElement('div');
@@ -148,13 +233,11 @@ async function loadPosts() {
         const editBtn = document.createElement('button');
         editBtn.className = 'control-btn edit-btn';
         editBtn.textContent = '✎';
-        editBtn.title = 'Редактировать';
         editBtn.onclick = () => openEditModal(post);
 
         const delBtn = document.createElement('button');
         delBtn.className = 'control-btn delete-btn';
         delBtn.textContent = '✕';
-        delBtn.title = 'Удалить';
         delBtn.onclick = () => deletePost(post.id);
 
         controls.appendChild(editBtn);
@@ -162,7 +245,15 @@ async function loadPosts() {
         card.appendChild(controls);
       }
 
-      postsGrid.appendChild(card);
+      const viewsBox = document.createElement('div');
+      viewsBox.className = 'views-box';
+      viewsBox.innerHTML = '<span class="view-count">' + (post.views || 0) + '</span> 👁️';
+
+      wrapper.appendChild(card);
+      wrapper.appendChild(viewsBox);
+
+      postsGrid.appendChild(wrapper);
+      postViewObserver.observe(wrapper);
     });
   } catch (err) {
     console.error(err);
@@ -172,16 +263,48 @@ async function loadPosts() {
 postForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const id = editPostId.value;
-  const payload = {
-    post_date: postDateInput.value.trim(),
-    mood: postMoodInput.value.trim(),
-    content: postContentInput.value.trim()
-  };
+  const textVal = postContentInput.value.trim();
+  const file = postImageInput.files[0];
+  let finalImageUrl = existingImageUrl.value || null;
+
+  if (!textVal && !file && !finalImageUrl) {
+    alert('Добавь хотя бы текст или картинку!');
+    return;
+  }
 
   savePostBtn.disabled = true;
   savePostBtn.textContent = '...';
 
   try {
+    if (file) {
+      const ext = file.name.split('.').pop();
+      const fileName = 'post_' + Date.now() + '.' + ext;
+
+      const uploadRes = await fetch(PROJECT_URL + '/storage/v1/object/photos/' + fileName, {
+        method: 'POST',
+        headers: {
+          'apikey': API_KEY,
+          'Authorization': 'Bearer ' + accessToken,
+          'Content-Type': file.type
+        },
+        body: file
+      });
+
+      if (!uploadRes.ok) {
+        const errData = await uploadRes.json();
+        throw new Error(errData.message || 'Ошибка загрузки картинки');
+      }
+
+      finalImageUrl = PROJECT_URL + '/storage/v1/object/public/photos/' + fileName;
+    }
+
+    const payload = {
+      post_date: postDateInput.value.trim(),
+      mood: postMoodInput.value.trim(),
+      content: textVal,
+      image_url: finalImageUrl
+    };
+
     let url = PROJECT_URL + '/rest/v1/posts';
     let method = 'POST';
 
@@ -212,6 +335,7 @@ postForm.addEventListener('submit', async (e) => {
     alert(err.message);
   } finally {
     savePostBtn.disabled = false;
+    savePostBtn.textContent = 'Опубликовать';
   }
 });
 
@@ -228,6 +352,192 @@ async function deletePost(id) {
     });
     if (!res.ok) throw new Error('Не удалось удалить пост');
     loadPosts();
+    loadAllComments();
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+closeCommentsModalBtn.addEventListener('click', () => {
+  commentsModal.classList.remove('active');
+});
+
+commentsModal.addEventListener('click', (e) => {
+  if (e.target === commentsModal) {
+    commentsModal.classList.remove('active');
+  }
+});
+
+function openCommentFormModal(postId, postNumber) {
+  commentPostId.value = postId;
+  commentPostNum.value = postNumber;
+  commentsModalTitle.textContent = 'Комментарий к посту #' + postNumber;
+  if (accessToken) {
+    commentAuthorInput.value = 'Wersus';
+  } else {
+    commentAuthorInput.value = localStorage.getItem('wersus_guest_nick') || '';
+  }
+  commentTextInput.value = '';
+  commentsModal.classList.add('active');
+}
+
+async function loadAllComments() {
+  try {
+    const res = await fetch(PROJECT_URL + '/rest/v1/post_comments?select=*&order=created_at.asc', {
+      headers: { 'apikey': API_KEY }
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'Ошибка загрузки комментариев');
+
+    commentsWall.innerHTML = '';
+
+    if (data.length === 0) {
+      commentsWall.innerHTML = '<div class="no-comments-msg">Пока комментариев нет</div>';
+      return;
+    }
+
+    data.forEach(c => {
+      const pill = document.createElement('div');
+      pill.className = 'comment-pill';
+
+      const textSpan = document.createElement('span');
+      const author = c.author || 'AnonUser';
+      const num = c.post_number || '?';
+
+      if (c.is_admin) {
+        const nickSpan = document.createElement('span');
+        nickSpan.className = 'admin-nick';
+        nickSpan.textContent = author;
+
+        const restText = document.createTextNode('(' + num + ') : ' + c.comment_text);
+        textSpan.appendChild(nickSpan);
+        textSpan.appendChild(restText);
+      } else {
+        textSpan.textContent = author + '(' + num + ') : ' + c.comment_text;
+      }
+
+      pill.appendChild(textSpan);
+
+      if (accessToken) {
+        const actions = document.createElement('div');
+        actions.className = 'comment-admin-actions';
+
+        const editBtn = document.createElement('button');
+        editBtn.className = 'c-admin-btn c-edit-btn';
+        editBtn.textContent = '✎';
+        editBtn.onclick = () => editComment(c);
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'c-admin-btn c-del-btn';
+        delBtn.textContent = '✕';
+        delBtn.onclick = () => deleteComment(c.id);
+
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+        pill.appendChild(actions);
+      }
+
+      commentsWall.appendChild(pill);
+    });
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+commentForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const postId = Number(commentPostId.value);
+  const postNum = Number(commentPostNum.value);
+  const rawNick = commentAuthorInput.value.trim();
+  const authorVal = rawNick || (accessToken ? 'Wersus' : 'AnonUser');
+  const textVal = commentTextInput.value.trim();
+  const isAdminComment = Boolean(accessToken);
+  if (!textVal) return;
+
+  if (!accessToken) {
+    if (rawNick) {
+      localStorage.setItem('wersus_guest_nick', rawNick);
+    } else {
+      localStorage.removeItem('wersus_guest_nick');
+    }
+  }
+
+  sendCommentBtn.disabled = true;
+  sendCommentBtn.textContent = '...';
+
+  try {
+    const res = await fetch(PROJECT_URL + '/rest/v1/post_comments', {
+      method: 'POST',
+      headers: {
+        'apikey': API_KEY,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=minimal'
+      },
+      body: JSON.stringify({
+        post_id: postId,
+        post_number: postNum,
+        author: authorVal,
+        comment_text: textVal,
+        is_admin: isAdminComment
+      })
+    });
+
+    if (!res.ok) {
+      const errData = await res.json();
+      throw new Error(errData.message || 'Ошибка отправки комментария');
+    }
+
+    commentsModal.classList.remove('active');
+    await loadAllComments();
+  } catch (err) {
+    alert(err.message);
+  } finally {
+    sendCommentBtn.disabled = false;
+    sendCommentBtn.textContent = 'Отправить';
+  }
+});
+
+async function editComment(comment) {
+  const newAuthor = prompt('Новый ник (оставь пустым для AnonUser):', comment.author);
+  if (newAuthor === null) return;
+
+  const newText = prompt('Новый текст комментария:', comment.comment_text);
+  if (newText === null || !newText.trim()) return;
+
+  try {
+    const res = await fetch(PROJECT_URL + '/rest/v1/post_comments?id=eq.' + comment.id, {
+      method: 'PATCH',
+      headers: {
+        'apikey': API_KEY,
+        'Authorization': 'Bearer ' + accessToken,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=minimal'
+      },
+      body: JSON.stringify({
+        author: newAuthor.trim() || 'AnonUser',
+        comment_text: newText.trim()
+      })
+    });
+    if (!res.ok) throw new Error('Не удалось изменить');
+    await loadAllComments();
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+async function deleteComment(commentId) {
+  if (!confirm('Удалить комментарий?')) return;
+
+  try {
+    const res = await fetch(PROJECT_URL + '/rest/v1/post_comments?id=eq.' + commentId, {
+      method: 'DELETE',
+      headers: {
+        'apikey': API_KEY,
+        'Authorization': 'Bearer ' + accessToken
+      }
+    });
+    if (!res.ok) throw new Error('Не удалось удалить');
+    await loadAllComments();
   } catch (err) {
     alert(err.message);
   }

@@ -223,3 +223,73 @@ async function deleteUpdate(id) {
 }
 
 updateAdminUI();
+const notifyBtn = document.getElementById('notifyBtn');
+const notifyModal = document.getElementById('notifyModal');
+const closeNotifyModalBtn = document.getElementById('closeNotifyModalBtn');
+const notifyForm = document.getElementById('notifyForm');
+const subscriberEmailInput = document.getElementById('subscriberEmailInput');
+const confirmNotifyBtn = document.getElementById('confirmNotifyBtn');
+
+if (notifyBtn && notifyModal) {
+  if (localStorage.getItem('wersus_subscribed_email')) {
+    notifyBtn.textContent = 'Уведомления подключены ✓';
+  }
+
+  notifyBtn.addEventListener('click', () => {
+    notifyModal.classList.add('active');
+  });
+
+  closeNotifyModalBtn.addEventListener('click', () => {
+    notifyModal.classList.remove('active');
+  });
+
+  notifyModal.addEventListener('click', (e) => {
+    if (e.target === notifyModal) {
+      notifyModal.classList.remove('active');
+    }
+  });
+
+  notifyForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = subscriberEmailInput.value.trim().toLowerCase();
+    if (!email) return;
+
+    confirmNotifyBtn.disabled = true;
+    confirmNotifyBtn.textContent = '...';
+
+    try {
+      const res = await fetch(PROJECT_URL + '/rest/v1/subscribers', {
+        method: 'POST',
+        headers: {
+          'apikey': API_KEY,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify({ email: email })
+      });
+
+      if (!res.ok) {
+        const errData = await res.json();
+        if (errData.code === '23505') {
+          localStorage.setItem('wersus_subscribed_email', email);
+          notifyBtn.textContent = 'Уведомления подключены ✓';
+          notifyModal.classList.remove('active');
+          alert('Эта почта уже подписана на уведомления!');
+          return;
+        }
+        throw new Error(errData.message || 'Ошибка подписки');
+      }
+
+      localStorage.setItem('wersus_subscribed_email', email);
+      notifyBtn.textContent = 'Уведомления подключены ✓';
+      notifyForm.reset();
+      notifyModal.classList.remove('active');
+      alert('Уведомления успешно подключены на ' + email + '!');
+    } catch (err) {
+      alert('Ошибка: ' + err.message);
+    } finally {
+      confirmNotifyBtn.disabled = false;
+      confirmNotifyBtn.textContent = 'Подключить';
+    }
+  });
+}
