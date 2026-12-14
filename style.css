@@ -888,56 +888,7 @@ text-shadow: 0 10px 16px rgba(255, 255, 255, 0.25);
   font-family: 'Anonymous Pro', monospace;
   font-size: 16px;
   cursor: pointer;
-
-  .site-footer {
-    min-height: 140px;
-  }
-
-  .footer-text {
-    font-size: 22px;
-  }
-
-  .admin-bottom-row {
-    flex-direction: column;
-    gap: 15px;
-  }
-
-  .admin-bottom-row .login-pill-btn {
-    width: 100%;
-  }
-
-  .tracks-subtitle {
-    font-size: 18px;
-    margin-bottom: 25px;
-  }
-
-  .tracks-row {
-    flex-direction: column;
-    gap: 15px;
-    margin-bottom: 40px;
-  }
-
-  .track-pill {
-    width: 100%;
-    flex: none;
-    height: 60px;
-    font-size: 22px;
-  }
 }
-
-
-@media (max-width: 768px) {
-  .private-links-row {
-    width: 100%;
-    flex-direction: column;
-    gap: 15px;
-  }
-
-  .private-nav-pill {
-    font-size: 20px;
-  }
-}
-
 
 @media (max-width: 1024px) {
   .goals-row,
@@ -977,6 +928,15 @@ text-shadow: 0 10px 16px rgba(255, 255, 255, 0.25);
     padding: 14px 20px;
   }
 
+  .admin-bottom-row {
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .admin-bottom-row .login-pill-btn {
+    width: 100%;
+  }
+
   .bio-section {
     gap: 25px;
   }
@@ -998,6 +958,16 @@ text-shadow: 0 10px 16px rgba(255, 255, 255, 0.25);
     font-size: 18px;
     padding: 15px 20px;
     border-radius: 30px;
+  }
+
+  .private-links-row {
+    width: 100%;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .private-nav-pill {
+    font-size: 20px;
   }
 
   .goals-section,
@@ -1038,6 +1008,24 @@ text-shadow: 0 10px 16px rgba(255, 255, 255, 0.25);
     flex: none;
     height: 65px;
     font-size: 26px;
+  }
+
+  .tracks-subtitle {
+    font-size: 18px;
+    margin-bottom: 25px;
+  }
+
+  .tracks-row {
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 40px;
+  }
+
+  .track-pill {
+    width: 100%;
+    flex: none;
+    height: 60px;
+    font-size: 22px;
   }
 
   .tg-note {
@@ -1119,22 +1107,3 @@ text-shadow: 0 10px 16px rgba(255, 255, 255, 0.25);
     font-size: 22px;
   }
 }
-
-  .tracks-subtitle {
-    font-size: 18px;
-    margin-bottom: 25px;
-  }
-
-  .tracks-row {
-    flex-direction: column;
-    gap: 15px;
-    margin-bottom: 40px;
-  }
-
-  .track-pill {
-    width: 100%;
-    flex: none;
-    height: 60px;
-    font-size: 22px;
-  }
-
