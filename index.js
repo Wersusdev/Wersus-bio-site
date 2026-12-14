@@ -54,7 +54,7 @@ function updateAdminUI() {
     adminToggleBtn.style.display = 'none';
     logoutBtn.style.display = 'block';
     adminSubControls.style.display = 'flex';
-    if (openRequestsBtn) openRequestsBtn.style.display = 'none';
+    if (openRequestsBtn) openRequestsBtn.style.display = 'block';
     if (openAdminsBtn) openAdminsBtn.style.display = 'none';
   } else {
     adminToggleBtn.style.display = 'block';
@@ -65,6 +65,7 @@ function updateAdminUI() {
   }
   loadUpdates();
 }
+
 
 
 async function checkInitialAdmin() {
@@ -620,12 +621,11 @@ async function updateGuestStatus(id, status) {
       method: 'PATCH',
       headers: {
         'apikey': API_KEY,
-        'Authorization': 'Bearer ' + accessToken,
+        'Authorization': 'Bearer ' + (accessToken || API_KEY),
         'Content-Type': 'application/json',
         'Prefer': 'return=minimal'
       },
       body: JSON.stringify({ status: status })
-
     });
     if (!res.ok) throw new Error('Ошибка обновления');
     loadGuestRequests();
@@ -641,7 +641,7 @@ async function deleteGuestAccount(id) {
       method: 'DELETE',
       headers: {
         'apikey': API_KEY,
-        'Authorization': 'Bearer ' + accessToken
+        'Authorization': 'Bearer ' + (accessToken || API_KEY)
       }
     });
     if (!res.ok) throw new Error('Ошибка удаления');
@@ -650,6 +650,7 @@ async function deleteGuestAccount(id) {
     alert(err.message);
   }
 }
+
 
 const adminsModal = document.getElementById('adminsModal');
 const closeAdminsBtn = document.getElementById('closeAdminsBtn');
