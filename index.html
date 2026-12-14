@@ -21,13 +21,16 @@
         <a href="posts/posts.html" class="nav-pill">Мои посты</a>
 
         <button class="login-pill-btn" id="adminToggleBtn">Вход</button>
-        <div class="admin-inline-controls" id="adminSubControls" style="display: none;">
-          <button class="login-pill-btn" id="openCreateUpdateBtn">+ Обнова</button>
-          <button class="login-pill-btn" id="openRequestsBtn">Заявки</button>
-          <button class="login-pill-btn logout-pill-btn" id="logoutBtn">Выйти</button>
-        </div>
+        <button class="login-pill-btn logout-pill-btn" id="logoutBtn" style="display: none;">Выйти</button>
+      </div>
+
+      <div class="admin-bottom-row" id="adminSubControls" style="display: none;">
+        <button class="login-pill-btn" id="openCreateUpdateBtn">+ Обнова</button>
+        <button class="login-pill-btn" id="openRequestsBtn" style="display: none;">Заявки</button>
+        <button class="login-pill-btn" id="openAdminsBtn" style="display: none;">Админы</button>
       </div>
     </div>
+
 
     <div class="bio-section">
       <h2 class="bio-title">Welcome to my bio!</h2>
@@ -154,10 +157,12 @@
         <button class="close-btn" id="closeLoginBtn">✕</button>
       </div>
       <form id="loginForm" class="modal-form">
-        <input type="email" id="adminEmail" class="modal-input" placeholder="Email" required>
+        <input type="text" id="adminEmail" class="modal-input" placeholder="Логин или Email" required>
         <input type="password" id="adminPassword" class="modal-input" placeholder="Пароль" required>
         <button type="submit" class="modal-submit-btn">Войти</button>
       </form>
+
+
     </div>
   </div>
 
@@ -213,6 +218,23 @@
       <div class="requests-list" id="requestsList"></div>
     </div>
   </div>
+
+  <div class="modal-overlay" id="adminsModal">
+    <div class="modal-window" style="max-width: 600px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Управление админами</h3>
+        <button class="close-btn" id="closeAdminsBtn">✕</button>
+      </div>
+      <form class="modal-form" id="addAdminForm" style="margin-bottom: 20px;">
+        <input type="text" class="modal-input" id="newAdminLoginInput" placeholder="Логин нового админа" required>
+        <input type="password" class="modal-input" id="newAdminPassInput" placeholder="Пароль нового админа" required>
+        <button type="submit" class="modal-submit-btn">Создать админа</button>
+      </form>
+      <div class="requests-list" id="adminsList"></div>
+    </div>
+  </div>
+
+
 
   <footer class="site-footer">
     <p class="footer-text">Wersus, copyright???</p>

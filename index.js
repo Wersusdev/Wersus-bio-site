@@ -8,9 +8,12 @@ const API_KEY = 'sb_publishable_n7zSeVNbd5GfCdLSAjlNkg_PzPyHK24';
 const ADMIN_EMAIL = 'wersusdev@gmail.com';
 
 let accessToken = localStorage.getItem('wersus_admin_token') || null;
+let isSubAdmin = localStorage.getItem('wersus_sub_admin') === 'true';
 
 const adminToggleBtn = document.getElementById('adminToggleBtn');
 const adminSubControls = document.getElementById('adminSubControls');
+const openRequestsBtn = document.getElementById('openRequestsBtn');
+const openAdminsBtn = document.getElementById('openAdminsBtn');
 const loginModal = document.getElementById('loginModal');
 const closeLoginBtn = document.getElementById('closeLoginBtn');
 const loginForm = document.getElementById('loginForm');
@@ -35,36 +38,52 @@ function getTodayDate() {
   return dd + '.' + mm + '.' + yyyy;
 }
 
+function hasAnyAdminRights() {
+  return Boolean(accessToken || isSubAdmin);
+}
+
+
 function updateAdminUI() {
   if (accessToken) {
     adminToggleBtn.style.display = 'none';
+    logoutBtn.style.display = 'block';
     adminSubControls.style.display = 'flex';
+    if (openRequestsBtn) openRequestsBtn.style.display = 'block';
+    if (openAdminsBtn) openAdminsBtn.style.display = 'block';
+  } else if (isSubAdmin) {
+    adminToggleBtn.style.display = 'none';
+    logoutBtn.style.display = 'block';
+    adminSubControls.style.display = 'flex';
+    if (openRequestsBtn) openRequestsBtn.style.display = 'none';
+    if (openAdminsBtn) openAdminsBtn.style.display = 'none';
   } else {
     adminToggleBtn.style.display = 'block';
+    logoutBtn.style.display = 'none';
     adminSubControls.style.display = 'none';
+    if (openRequestsBtn) openRequestsBtn.style.display = 'none';
+    if (openAdminsBtn) openAdminsBtn.style.display = 'none';
   }
   loadUpdates();
 }
 
+
 async function checkInitialAdmin() {
-  if (!accessToken) {
-    updateAdminUI();
-    return;
-  }
-  try {
-    const res = await fetch(PROJECT_URL + '/auth/v1/user', {
-      headers: {
-        'apikey': API_KEY,
-        'Authorization': 'Bearer ' + accessToken
+  if (accessToken) {
+    try {
+      const res = await fetch(PROJECT_URL + '/auth/v1/user', {
+        headers: {
+          'apikey': API_KEY,
+          'Authorization': 'Bearer ' + accessToken
+        }
+      });
+      if (!res.ok) {
+        accessToken = null;
+        localStorage.removeItem('wersus_admin_token');
       }
-    });
-    if (!res.ok) {
+    } catch (e) {
       accessToken = null;
       localStorage.removeItem('wersus_admin_token');
     }
-  } catch (e) {
-    accessToken = null;
-    localStorage.removeItem('wersus_admin_token');
   }
   updateAdminUI();
 }
@@ -79,26 +98,50 @@ closeLoginBtn.addEventListener('click', () => {
 
 loginForm.addEventListener('submit', async (e) => {
   e.preventDefault();
-  let email = document.getElementById('adminEmail').value.trim();
-  if (email.toLowerCase() === 'wersus') {
-    email = ADMIN_EMAIL;
-  }
+  let loginInput = document.getElementById('adminEmail').value.trim();
   const password = document.getElementById('adminPassword').value;
 
-  try {
-    const res = await fetch(PROJECT_URL + '/auth/v1/token?grant_type=password', {
-      method: 'POST',
-      headers: {
-        'apikey': API_KEY,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ email, password })
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error_description || data.msg || 'Неверный логин или пароль');
+  if (loginInput.toLowerCase() === 'wersus') {
+    loginInput = ADMIN_EMAIL;
+  }
 
-    accessToken = data.access_token;
-    localStorage.setItem('wersus_admin_token', accessToken);
+  try {
+    if (loginInput.includes('@')) {
+      const res = await fetch(PROJECT_URL + '/auth/v1/token?grant_type=password', {
+        method: 'POST',
+        headers: {
+          'apikey': API_KEY,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ email: loginInput, password })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error_description || data.msg || 'Неверный логин или пароль');
+
+      accessToken = data.access_token;
+      isSubAdmin = false;
+      localStorage.setItem('wersus_admin_token', accessToken);
+      localStorage.removeItem('wersus_sub_admin');
+      loginModal.classList.remove('active');
+      loginForm.reset();
+      updateAdminUI();
+      return;
+    }
+
+    const url = PROJECT_URL + '/rest/v1/site_admins?login=eq.' + encodeURIComponent(loginInput) + '&password=eq.' + encodeURIComponent(password) + '&select=*';
+    const subRes = await fetch(url, {
+      headers: { 'apikey': API_KEY }
+    });
+    const subData = await subRes.json();
+
+    if (!subRes.ok || subData.length === 0) {
+      throw new Error('Неверный логин или пароль');
+    }
+
+    isSubAdmin = true;
+    accessToken = null;
+    localStorage.setItem('wersus_sub_admin', 'true');
+    localStorage.removeItem('wersus_admin_token');
     loginModal.classList.remove('active');
     loginForm.reset();
     updateAdminUI();
@@ -109,7 +152,9 @@ loginForm.addEventListener('submit', async (e) => {
 
 logoutBtn.addEventListener('click', () => {
   accessToken = null;
+  isSubAdmin = false;
   localStorage.removeItem('wersus_admin_token');
+  localStorage.removeItem('wersus_sub_admin');
   updateAdminUI();
 });
 
@@ -160,7 +205,7 @@ async function loadUpdates() {
       card.appendChild(dateEl);
       card.appendChild(textEl);
 
-      if (accessToken) {
+      if (hasAnyAdminRights()) {
         const controls = document.createElement('div');
         controls.className = 'update-controls';
 
@@ -210,7 +255,7 @@ updateForm.addEventListener('submit', async (e) => {
       method: method,
       headers: {
         'apikey': API_KEY,
-        'Authorization': 'Bearer ' + accessToken,
+        'Authorization': 'Bearer ' + (accessToken || API_KEY),
         'Content-Type': 'application/json',
         'Prefer': 'return=minimal'
       },
@@ -239,7 +284,7 @@ async function deleteUpdate(id) {
       method: 'DELETE',
       headers: {
         'apikey': API_KEY,
-        'Authorization': 'Bearer ' + accessToken
+        'Authorization': 'Bearer ' + (accessToken || API_KEY)
       }
     });
     if (!res.ok) throw new Error('Не удалось удалить');
@@ -260,7 +305,7 @@ const confirmNotifyBtn = document.getElementById('confirmNotifyBtn');
 
 if (notifyBtn && notifyModal) {
   if (localStorage.getItem('wersus_subscribed_email')) {
-    notifyBtn.textContent = 'Уведомления подключены ✓';
+    notifyBtn.textContent = 'Уведомления подключены';
   }
 
   notifyBtn.addEventListener('click', () => {
@@ -272,7 +317,8 @@ if (notifyBtn && notifyModal) {
   });
 
   notifyModal.addEventListener('click', (e) => {
-    if (e.target === notifyModal) {
+
+        if (e.target === notifyModal) {
       notifyModal.classList.remove('active');
     }
   });
@@ -300,7 +346,7 @@ if (notifyBtn && notifyModal) {
         const errData = await res.json();
         if (errData.code === '23505') {
           localStorage.setItem('wersus_subscribed_email', email);
-          notifyBtn.textContent = 'Уведомления подключены ✓';
+          notifyBtn.textContent = 'Уведомления подключены';
           notifyModal.classList.remove('active');
           alert('Эта почта уже подписана на уведомления!');
           return;
@@ -309,7 +355,7 @@ if (notifyBtn && notifyModal) {
       }
 
       localStorage.setItem('wersus_subscribed_email', email);
-      notifyBtn.textContent = 'Уведомления подключены ✓';
+      notifyBtn.textContent = 'Уведомления подключены';
       notifyForm.reset();
       notifyModal.classList.remove('active');
       alert('Уведомления успешно подключены на ' + email + '!');
@@ -390,7 +436,6 @@ document.querySelectorAll('.private-nav-pill').forEach(btn => {
     guestAuthModal.classList.add('active');
   });
 });
-
 
 if (closeGuestAuthBtn) {
   closeGuestAuthBtn.addEventListener('click', () => {
@@ -475,7 +520,6 @@ if (guestLoginForm) {
           accessToken = authData.access_token;
           localStorage.setItem('wersus_admin_token', accessToken);
           sessionStorage.setItem('wersus_tab_access', 'true');
-
           guestAuthModal.classList.remove('active');
           window.location.href = pendingTargetPage || 'literature/literature.html';
           return;
@@ -497,9 +541,9 @@ if (guestLoginForm) {
         alert('Твоя заявка ещё не подтверждена владельцем!');
         return;
       }
-      sessionStorage.setItem('wersus_tab_access', 'true');
 
       localStorage.setItem('wersus_guest_approved', 'true');
+      sessionStorage.setItem('wersus_tab_access', 'true');
       guestAuthModal.classList.remove('active');
       window.location.href = pendingTargetPage || 'literature/literature.html';
     } catch (err) {
@@ -508,7 +552,6 @@ if (guestLoginForm) {
   });
 }
 
-const openRequestsBtn = document.getElementById('openRequestsBtn');
 const requestsModal = document.getElementById('requestsModal');
 const closeRequestsBtn = document.getElementById('closeRequestsBtn');
 const requestsList = document.getElementById('requestsList');
@@ -582,6 +625,7 @@ async function updateGuestStatus(id, status) {
         'Prefer': 'return=minimal'
       },
       body: JSON.stringify({ status: status })
+
     });
     if (!res.ok) throw new Error('Ошибка обновления');
     loadGuestRequests();
@@ -602,6 +646,108 @@ async function deleteGuestAccount(id) {
     });
     if (!res.ok) throw new Error('Ошибка удаления');
     loadGuestRequests();
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+const adminsModal = document.getElementById('adminsModal');
+const closeAdminsBtn = document.getElementById('closeAdminsBtn');
+const addAdminForm = document.getElementById('addAdminForm');
+const adminsList = document.getElementById('adminsList');
+
+if (openAdminsBtn && adminsModal) {
+  openAdminsBtn.addEventListener('click', () => {
+    adminsModal.classList.add('active');
+    loadSiteAdmins();
+  });
+
+  closeAdminsBtn.addEventListener('click', () => {
+    adminsModal.classList.remove('active');
+  });
+}
+
+if (addAdminForm) {
+  addAdminForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const login = document.getElementById('newAdminLoginInput').value.trim();
+    const password = document.getElementById('newAdminPassInput').value.trim();
+
+    try {
+      const res = await fetch(PROJECT_URL + '/rest/v1/site_admins', {
+        method: 'POST',
+        headers: {
+          'apikey': API_KEY,
+          'Authorization': 'Bearer ' + accessToken,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify({ login, password })
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        if (err.code === '23505') throw new Error('Такой админ уже существует');
+        throw new Error(err.message || 'Ошибка создания админа');
+      }
+
+      addAdminForm.reset();
+      loadSiteAdmins();
+    } catch (err) {
+      alert(err.message);
+    }
+  });
+}
+
+async function loadSiteAdmins() {
+  try {
+    const res = await fetch(PROJECT_URL + '/rest/v1/site_admins?select=*&order=created_at.desc', {
+      headers: { 'apikey': API_KEY }
+    });
+    const data = await res.json();
+    adminsList.innerHTML = '';
+
+    if (!Array.isArray(data) || data.length === 0) {
+      adminsList.innerHTML = '<div>Дополнительных админов нет</div>';
+      return;
+    }
+
+    data.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'req-card';
+      card.innerHTML =
+        '<div><b>Логин админа:</b> ' + item.login + '</div>' +
+        '<div><b>Пароль:</b> ' + item.password + '</div>';
+
+      const actions = document.createElement('div');
+      actions.className = 'req-actions';
+
+      const delBtn = document.createElement('button');
+      delBtn.className = 'req-reject-btn';
+      delBtn.textContent = 'Удалить админа';
+      delBtn.onclick = () => deleteSiteAdmin(item.id);
+
+      actions.appendChild(delBtn);
+      card.appendChild(actions);
+      adminsList.appendChild(card);
+    });
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+async function deleteSiteAdmin(id) {
+  if (!confirm('Удалить этого админа?')) return;
+  try {
+    const res = await fetch(PROJECT_URL + '/rest/v1/site_admins?id=eq.' + id, {
+      method: 'DELETE',
+      headers: {
+        'apikey': API_KEY,
+        'Authorization': 'Bearer ' + accessToken
+      }
+    });
+    if (!res.ok) throw new Error('Ошибка удаления');
+    loadSiteAdmins();
   } catch (err) {
     alert(err.message);
   }

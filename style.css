@@ -80,6 +80,16 @@ body {
   gap: 12px;
 }
 
+.admin-bottom-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  width: 100%;
+}
+
+
 .logout-pill-btn {
   background-color: #2B2B2B;
   color: #FFFFFF;
