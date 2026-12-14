@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
   <link rel="icon" type="image/jpg" href="Images/icon.jpg">
   <title>WersusDev BIO</title>
 </head>
@@ -23,6 +23,7 @@
         <button class="login-pill-btn" id="adminToggleBtn">Вход</button>
         <div class="admin-inline-controls" id="adminSubControls" style="display: none;">
           <button class="login-pill-btn" id="openCreateUpdateBtn">+ Обнова</button>
+          <button class="login-pill-btn" id="openRequestsBtn">Заявки</button>
           <button class="login-pill-btn logout-pill-btn" id="logoutBtn">Выйти</button>
         </div>
       </div>
@@ -37,7 +38,14 @@
       </div>
       
       <div class="bio-card sub-card">
-        Зовут Игорь, люблю программировать какие-либо вещи.
+        Зовут Игорь, люблю программировать какие-либо вещи. Хожу в зал, учу C++.<br>
+        Пишу на Python, C++, JS/CSS/HTML. Это мой не первый хороший проект.<br>
+        Обожаю игры такие как: Dota 2, HOI4 и другие стратегии. Основной игры у меня нет.
+      </div>
+
+      <div class="private-links-row">
+        <button class="private-nav-pill" data-target="literature/literature.html">Что я читаю/читал</button>
+        <button class="private-nav-pill" data-target="creativity/creativity.html">Мое творчество</button>
       </div>
     </div>
 
@@ -64,13 +72,27 @@
 
     <div class="music-section">
       <h2 class="music-title">Музыкальные предпочтения</h2>
-      
       <div class="music-row">
-        <div class="music-pill">Cupsize</div>
-        <div class="music-pill">Glare</div>
-        <div class="music-pill">Deftones</div>
-        <div class="music-pill">Dearly Somber</div>
+        <a href="https://music.yandex.ru/artist/10946087" target="_blank" rel="noopener noreferrer" class="music-pill">Cupsize</a>
+        <a href="https://music.yandex.ru/artist/1368759" target="_blank" rel="noopener noreferrer" class="music-pill">Glare</a>
+        <a href="https://music.yandex.ru/artist/48770" target="_blank" rel="noopener noreferrer" class="music-pill">Deftones</a>
+        <a href="https://www.youtube.com/channel/UCAZfez5TXp9_q55Trnf8OfQ" target="_blank" rel="noopener noreferrer" class="music-pill">Dearly Somber</a>
       </div>
+      <p class="tracks-subtitle">Любимые треки этих исполнителей(CLICK, звук регулируйте сами)</p>
+
+      <div class="tracks-row">
+        <button class="track-pill" data-src="Music/cupsize.mp3" data-name="Cupsize">PLAY|Cupsize</button>
+        <button class="track-pill" data-src="Music/glare.mp3" data-name="Glare">PLAY|Glare</button>
+        <button class="track-pill" data-src="Music/deftones.mp3" data-name="Deftones">PLAY|Deftones</button>
+        <button class="track-pill" data-src="Music/ds.mp3" data-name="D.S.">PLAY|D.S.</button>
+      </div>
+
+      <div class="volume-control-row">
+        <span>Громкость:</span>
+        <input type="range" id="trackVolumeSlider" min="0" max="1" step="0.01" value="0.5">
+      </div>
+
+      <audio id="favTrackPlayer"></audio>
 
       <div class="tg-note">
         У меня есть телеграмм канал, но туда я добавляю только тех, с кем я общаюсь
@@ -154,10 +176,48 @@
     </div>
   </div>
 
+  <div class="modal-overlay" id="guestAuthModal">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h3 class="modal-title">Доступ к закрытым разделам</h3>
+        <button class="close-btn" id="closeGuestAuthBtn">✕</button>
+      </div>
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab-btn active" id="tabLoginBtn">Вход</button>
+        <button type="button" class="auth-tab-btn" id="tabRegBtn">Запросить доступ</button>
+      </div>
+
+      <form class="modal-form" id="guestLoginForm">
+        <input type="text" class="modal-input" id="gLoginInput" placeholder="Придуманный логин" required>
+        <input type="password" class="modal-input" id="gPassInput" placeholder="Пароль" required>
+        <button type="submit" class="modal-submit-btn">Войти</button>
+      </form>
+
+      <form class="modal-form" id="guestRegForm" style="display: none;">
+        <input type="text" class="modal-input" id="regLoginInput" placeholder="Логин для входа" required>
+        <input type="password" class="modal-input" id="regPassInput" placeholder="Пароль для входа" required>
+        <input type="text" class="modal-input" id="regNameInput" placeholder="Твоё имя" required>
+        <input type="text" class="modal-input" id="regPetInput" placeholder="Как звали моё дом. животное?" required>
+        <input type="text" class="modal-input" id="regMetInput" placeholder="Где мы знакомы?" required>
+        <button type="submit" class="modal-submit-btn">Отправить заявку</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="requestsModal">
+    <div class="modal-window" style="max-width: 650px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Заявки на доступ</h3>
+        <button class="close-btn" id="closeRequestsBtn">✕</button>
+      </div>
+      <div class="requests-list" id="requestsList"></div>
+    </div>
+  </div>
+
   <footer class="site-footer">
     <p class="footer-text">Wersus, copyright???</p>
   </footer>
 
-  <script src="index.js?v=5"></script>
+  <script src="index.js?v=6"></script>
 </body>
 </html>

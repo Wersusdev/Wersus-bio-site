@@ -314,12 +314,62 @@ body {
   font-weight: 400;
   color: rgba(255, 109, 204, 0.77);
   -webkit-text-stroke: 1px rgba(0, 0, 0, 0.89);
+  text-decoration: none;
   box-shadow: 0 6px 10px rgba(0, 0, 0, 0.45);
   padding: 0 15px;
   text-align: center;
   white-space: nowrap;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
+
+.tracks-subtitle {
+  color: #EEEEEE;
+  font-family: 'Anonymous Pro', monospace;
+  font-size: 28px;
+  font-weight: 400;
+  margin: 0 0 40px 0;
+  text-align: center;
+}
+
+.tracks-row {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 1300px;
+  gap: 45px;
+  margin-bottom: 85px;
+}
+
+.track-pill {
+  flex: 1;
+  height: 75px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #161616;
+  border: none;
+  border-radius: 90px;
+  font-family: 'Anonymous Pro', monospace;
+  font-size: 28px;
+  font-weight: 400;
+  color: #EEEEEE;
+  cursor: pointer;
+  white-space: nowrap;
+  padding: 0 15px;
+  box-shadow: 0 6px 10px rgba(0, 0, 0, 0.45);
+  transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+}
+
+.track-pill:hover {
+  transform: scale(1.1);
+  box-shadow: 0 14px 24px rgba(0, 0, 0, 0.65);
+}
+
+.track-pill.playing {
+  background-color: #2B2B2B;
+  color: rgba(255, 109, 204, 0.9);
+}
+
 
 .music-pill:hover {
   transform: scale(1.1);
@@ -716,6 +766,132 @@ text-shadow: 0 10px 16px rgba(255, 255, 255, 0.25);
   margin: 0 0 28px 0;
   text-align: center;
 }
+.private-links-row {
+  display: flex;
+  justify-content: space-between;
+  width: 85%;
+  gap: 35px;
+}
+
+.private-nav-pill {
+  flex: 1;
+  background-color: #D9D9D9;
+  color: #111111;
+  border: none;
+  border-radius: 50px;
+  padding: 16px 25px;
+  font-family: 'Anonymous Pro', monospace;
+  font-size: 26px;
+  cursor: pointer;
+  box-shadow: 0 6px 10px rgba(0, 0, 0, 0.4);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.private-nav-pill:hover {
+  transform: scale(1.06);
+  box-shadow: 0 14px 24px rgba(0, 0, 0, 0.65);
+}
+
+.volume-control-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  color: #EEEEEE;
+  font-family: 'Anonymous Pro', monospace;
+  font-size: 22px;
+  margin-bottom: 50px;
+}
+
+#trackVolumeSlider {
+  width: 220px;
+  accent-color: #FF6DCC;
+  cursor: pointer;
+}
+
+.auth-tabs {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.auth-tab-btn {
+  flex: 1;
+  height: 44px;
+  border-radius: 30px;
+  border: 2px solid #000000;
+  background-color: #2B2B2B;
+  color: #AAAAAA;
+  font-family: 'Anonymous Pro', monospace;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.auth-tab-btn.active {
+  background-color: #D9D9D9;
+  color: #000000;
+  font-weight: 700;
+}
+
+.requests-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.req-card {
+  background-color: #262626;
+  border: 2px solid #000000;
+  border-radius: 25px;
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 18px;
+}
+
+.req-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.req-approve-btn {
+  background-color: #4CAF50;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 20px;
+  padding: 8px 18px;
+  font-family: 'Anonymous Pro', monospace;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.req-reject-btn {
+  background-color: #CC0000;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 20px;
+  padding: 8px 18px;
+  font-family: 'Anonymous Pro', monospace;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .private-links-row {
+    width: 100%;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .private-nav-pill {
+    font-size: 20px;
+  }
+}
+
 
 @media (max-width: 1024px) {
   .goals-row,
@@ -897,3 +1073,21 @@ text-shadow: 0 10px 16px rgba(255, 255, 255, 0.25);
     font-size: 22px;
   }
 }
+
+  .tracks-subtitle {
+    font-size: 18px;
+    margin-bottom: 25px;
+  }
+
+  .tracks-row {
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 40px;
+  }
+
+  .track-pill {
+    width: 100%;
+    flex: none;
+    height: 60px;
+    font-size: 22px;
+  }

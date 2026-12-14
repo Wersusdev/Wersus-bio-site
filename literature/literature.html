@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Литература — WersusDev</title>
+  <link rel="stylesheet" href="literature.css">
+</head>
+<body>
+  <div class="page-wrapper">
+    <div class="top-header">
+      <a href="../index.html" class="back-btn">На главную</a>
+      <div class="title-pill">Литература</div>
+      <div class="header-right-controls" style="justify-self: end; display: flex; gap: 10px;">
+        <button class="add-item-btn" id="adminLoginBtn">Вход</button>
+        <button class="add-item-btn" id="openLitModalBtn" style="display: none;">+ Добавить книгу</button>
+        <button class="add-item-btn" id="adminLogoutBtn" style="display: none; background-color: #2B2B2B; color: #AAAAAA;">Выйти</button>
+      </div>
+    </div>
+
+    <div class="subtitle-pill">Я удивлен, что подтвердил ваш аккаунт и дал сюда вам доступ</div>
+
+    <div class="cards-grid" id="litGrid"></div>
+  </div>
+
+  <div class="modal-overlay" id="loginModal">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h3 class="modal-title">Вход для владельца</h3>
+        <button class="close-btn" id="closeLoginModalBtn">✕</button>
+      </div>
+      <form class="modal-form" id="loginForm">
+        <input type="email" class="modal-input" id="adminEmailInput" placeholder="Email владельца" required>
+        <input type="password" class="modal-input" id="adminPassInput" placeholder="Пароль" required>
+        <button type="submit" class="modal-submit-btn">Войти</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="litModal">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h3 class="modal-title">Добавить книгу</h3>
+        <button class="close-btn" id="closeLitModalBtn">✕</button>
+      </div>
+      <form class="modal-form" id="litForm">
+        <input type="text" class="modal-input" id="litTitleInput" placeholder="Название" required>
+        <textarea class="modal-textarea" id="litOpinionInput" rows="5" placeholder="Мое мнение" required></textarea>
+        <button type="submit" class="modal-submit-btn" id="saveLitBtn">Опубликовать</button>
+      </form>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <p class="footer-text">Wersus, copyright???</p>
+  </footer>
+
+  <script src="literature.js"></script>
+</body>
+</html>
