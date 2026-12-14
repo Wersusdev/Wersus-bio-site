@@ -5,8 +5,10 @@ document.head.appendChild(f);
 
 const PROJECT_URL = 'https://' + 'eftfuvwbzlreshgivyuo' + '.supabase.co';
 const API_KEY = 'sb_publishable_n7zSeVNbd5GfCdLSAjlNkg_PzPyHK24';
+const ADMIN_EMAIL = 'wersusdev@gmail.com';
 
 let accessToken = localStorage.getItem('wersus_admin_token') || null;
+let isSubAdmin = localStorage.getItem('wersus_sub_admin') === 'true';
 let viewedPosts = JSON.parse(sessionStorage.getItem('viewed_posts') || '[]');
 
 const adminToggleBtn = document.getElementById('adminToggleBtn');
@@ -41,6 +43,10 @@ const commentAuthorInput = document.getElementById('commentAuthorInput');
 const commentTextInput = document.getElementById('commentTextInput');
 const sendCommentBtn = document.getElementById('sendCommentBtn');
 
+function hasAnyAdminRights() {
+  return Boolean(accessToken || isSubAdmin);
+}
+
 function getNowDateTime() {
   const now = new Date();
   const dd = String(now.getDate()).padStart(2, '0');
@@ -52,7 +58,7 @@ function getNowDateTime() {
 }
 
 function updateAdminUI() {
-  if (accessToken) {
+  if (hasAnyAdminRights()) {
     adminToggleBtn.style.display = 'none';
     adminPanel.style.display = 'flex';
   } else {
@@ -73,23 +79,50 @@ closeLoginBtn.addEventListener('click', () => {
 
 loginForm.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const email = document.getElementById('adminEmail').value.trim();
+  let loginInput = document.getElementById('adminEmail').value.trim();
   const password = document.getElementById('adminPassword').value;
 
-  try {
-    const res = await fetch(PROJECT_URL + '/auth/v1/token?grant_type=password', {
-      method: 'POST',
-      headers: {
-        'apikey': API_KEY,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ email, password })
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error_description || data.msg || 'Неверный логин или пароль');
+  if (loginInput.toLowerCase() === 'wersus') {
+    loginInput = ADMIN_EMAIL;
+  }
 
-    accessToken = data.access_token;
-    localStorage.setItem('wersus_admin_token', accessToken);
+  try {
+    if (loginInput.includes('@')) {
+      const res = await fetch(PROJECT_URL + '/auth/v1/token?grant_type=password', {
+        method: 'POST',
+        headers: {
+          'apikey': API_KEY,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ email: loginInput, password })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error_description || data.msg || 'Неверный логин или пароль');
+
+      accessToken = data.access_token;
+      isSubAdmin = false;
+      localStorage.setItem('wersus_admin_token', accessToken);
+      localStorage.removeItem('wersus_sub_admin');
+      loginModal.classList.remove('active');
+      loginForm.reset();
+      updateAdminUI();
+      return;
+    }
+
+    const url = PROJECT_URL + '/rest/v1/site_admins?login=eq.' + encodeURIComponent(loginInput) + '&password=eq.' + encodeURIComponent(password) + '&select=*';
+    const subRes = await fetch(url, {
+      headers: { 'apikey': API_KEY }
+    });
+    const subData = await subRes.json();
+
+    if (!subRes.ok || subData.length === 0) {
+      throw new Error('Неверный логин или пароль');
+    }
+
+    isSubAdmin = true;
+    accessToken = null;
+    localStorage.setItem('wersus_sub_admin', 'true');
+    localStorage.removeItem('wersus_admin_token');
     loginModal.classList.remove('active');
     loginForm.reset();
     updateAdminUI();
@@ -100,7 +133,9 @@ loginForm.addEventListener('submit', async (e) => {
 
 logoutBtn.addEventListener('click', () => {
   accessToken = null;
+  isSubAdmin = false;
   localStorage.removeItem('wersus_admin_token');
+  localStorage.removeItem('wersus_sub_admin');
   updateAdminUI();
 });
 
@@ -226,7 +261,7 @@ async function loadPosts() {
       card.appendChild(contentArea);
       card.appendChild(commentBtn);
 
-      if (accessToken) {
+      if (hasAnyAdminRights()) {
         const controls = document.createElement('div');
         controls.className = 'post-controls';
 
@@ -242,6 +277,7 @@ async function loadPosts() {
 
         controls.appendChild(editBtn);
         controls.appendChild(delBtn);
+
         card.appendChild(controls);
       }
 
@@ -284,14 +320,14 @@ postForm.addEventListener('submit', async (e) => {
         method: 'POST',
         headers: {
           'apikey': API_KEY,
-          'Authorization': 'Bearer ' + accessToken,
+          'Authorization': 'Bearer ' + (accessToken || API_KEY),
           'Content-Type': file.type
         },
         body: file
       });
 
       if (!uploadRes.ok) {
-        const errData = await uploadRes.json();
+        const errData = await res.json();
         throw new Error(errData.message || 'Ошибка загрузки картинки');
       }
 
@@ -317,7 +353,7 @@ postForm.addEventListener('submit', async (e) => {
       method: method,
       headers: {
         'apikey': API_KEY,
-        'Authorization': 'Bearer ' + accessToken,
+        'Authorization': 'Bearer ' + (accessToken || API_KEY),
         'Content-Type': 'application/json',
         'Prefer': 'return=minimal'
       },
@@ -347,7 +383,7 @@ async function deletePost(id) {
       method: 'DELETE',
       headers: {
         'apikey': API_KEY,
-        'Authorization': 'Bearer ' + accessToken
+        'Authorization': 'Bearer ' + (accessToken || API_KEY)
       }
     });
     if (!res.ok) throw new Error('Не удалось удалить пост');
@@ -372,7 +408,7 @@ function openCommentFormModal(postId, postNumber) {
   commentPostId.value = postId;
   commentPostNum.value = postNumber;
   commentsModalTitle.textContent = 'Комментарий к посту #' + postNumber;
-  if (accessToken) {
+  if (hasAnyAdminRights()) {
     commentAuthorInput.value = 'Wersus';
   } else {
     commentAuthorInput.value = localStorage.getItem('wersus_guest_nick') || '';
@@ -418,7 +454,7 @@ async function loadAllComments() {
 
       pill.appendChild(textSpan);
 
-      if (accessToken) {
+      if (hasAnyAdminRights()) {
         const actions = document.createElement('div');
         actions.className = 'comment-admin-actions';
 
@@ -449,12 +485,12 @@ commentForm.addEventListener('submit', async (e) => {
   const postId = Number(commentPostId.value);
   const postNum = Number(commentPostNum.value);
   const rawNick = commentAuthorInput.value.trim();
-  const authorVal = rawNick || (accessToken ? 'Wersus' : 'AnonUser');
+  const authorVal = rawNick || (hasAnyAdminRights() ? 'Wersus' : 'AnonUser');
   const textVal = commentTextInput.value.trim();
-  const isAdminComment = Boolean(accessToken);
+  const isAdminComment = hasAnyAdminRights();
   if (!textVal) return;
 
-  if (!accessToken) {
+  if (!hasAnyAdminRights()) {
     if (rawNick) {
       localStorage.setItem('wersus_guest_nick', rawNick);
     } else {
@@ -509,7 +545,7 @@ async function editComment(comment) {
       method: 'PATCH',
       headers: {
         'apikey': API_KEY,
-        'Authorization': 'Bearer ' + accessToken,
+        'Authorization': 'Bearer ' + (accessToken || API_KEY),
         'Content-Type': 'application/json',
         'Prefer': 'return=minimal'
       },
@@ -533,7 +569,7 @@ async function deleteComment(commentId) {
       method: 'DELETE',
       headers: {
         'apikey': API_KEY,
-        'Authorization': 'Bearer ' + accessToken
+        'Authorization': 'Bearer ' + (accessToken || API_KEY)
       }
     });
     if (!res.ok) throw new Error('Не удалось удалить');
@@ -544,3 +580,4 @@ async function deleteComment(commentId) {
 }
 
 updateAdminUI();
+
