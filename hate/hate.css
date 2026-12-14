@@ -229,3 +229,83 @@ body {
   line-height: 1.4;
   color: #D9D9D9;
 }
+
+@media (max-width: 768px) {
+  .page-wrapper {
+    padding: 20px 15px 60px 15px;
+  }
+
+  .top-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 25px;
+  }
+
+  .back-link {
+    font-size: 18px;
+  }
+
+  .page-title {
+    font-size: 30px;
+  }
+
+  .rules-btn {
+    width: 100%;
+    height: 65px;
+    font-size: 26px;
+  }
+
+  .message-form {
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 35px;
+  }
+
+  .message-input {
+    width: 100%;
+    height: 55px;
+    font-size: 18px;
+    padding: 0 20px;
+  }
+
+  .send-btn {
+    width: 100%;
+    height: 55px;
+    font-size: 20px;
+  }
+
+  .messages-wall {
+    gap: 18px;
+  }
+
+  .anon-pill {
+    min-width: unset;
+    max-width: 100%;
+    width: 100%;
+    min-height: 90px;
+    padding: 20px 25px;
+    font-size: 20px;
+    border-radius: 35px;
+  }
+
+  .modal-window {
+    padding: 25px 20px;
+    border-radius: 30px;
+  }
+
+  .modal-title {
+    font-size: 26px;
+  }
+
+  .close-btn {
+    width: 40px;
+    height: 40px;
+    font-size: 20px;
+  }
+
+  .rules-list {
+    font-size: 18px;
+    gap: 14px;
+  }
+}

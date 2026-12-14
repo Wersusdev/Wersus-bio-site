@@ -521,3 +521,100 @@ body {
   transform: scale(1.1);
   text-shadow: 0 10px 16px rgba(255, 255, 255, 0.25);
 }
+
+@media (max-width: 920px) {
+  .post-item-wide {
+    width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .page-wrapper {
+    padding: 20px 15px 60px 15px;
+  }
+
+  .top-header {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 25px;
+  }
+
+  .back-btn {
+    font-size: 22px;
+    align-self: flex-start;
+  }
+
+  .title-pill {
+    font-size: 26px;
+    padding: 14px 30px;
+  }
+
+  .admin-toggle-btn {
+    align-self: center;
+    font-size: 16px;
+  }
+
+  .subtitle-pill {
+    font-size: 18px;
+    padding: 14px 20px;
+    border-radius: 35px;
+    margin-bottom: 30px;
+  }
+
+  .admin-panel {
+    width: 100%;
+    flex-wrap: wrap;
+    border-radius: 30px;
+  }
+
+  .posts-grid {
+    gap: 30px;
+    margin-bottom: 60px;
+  }
+
+  .post-item-wrapper,
+  .post-item-wide {
+    width: 100%;
+  }
+
+  .post-card {
+    min-height: auto;
+    border-radius: 35px;
+    padding: 24px 20px;
+  }
+
+  .post-date {
+    font-size: 19px;
+  }
+
+  .post-body {
+    font-size: 18px;
+  }
+
+  .post-image,
+  .post-item-wide .post-image {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    max-height: 300px;
+  }
+
+  .comments-title {
+    font-size: 24px;
+  }
+
+  .comment-pill {
+    font-size: 17px;
+    padding: 14px 22px;
+    border-radius: 30px;
+  }
+
+  .modal-window {
+    padding: 25px 20px;
+  }
+
+  .footer-text {
+    font-size: 20px;
+  }
+}

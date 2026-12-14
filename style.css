@@ -717,3 +717,183 @@ text-shadow: 0 10px 16px rgba(255, 255, 255, 0.25);
   text-align: center;
 }
 
+@media (max-width: 1024px) {
+  .goals-row,
+  .music-row,
+  .links-row,
+  .next-goals-row {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 30px;
+  }
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 15px 15px 80px 15px;
+  }
+
+  .nav-hint-bar {
+    font-size: 15px;
+    padding: 10px 15px;
+  }
+
+  .nav-buttons-row {
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .main-nav-col,
+  .nav-pill,
+  .nav-pill-wide {
+    width: 100%;
+    flex: none;
+  }
+
+  .nav-pill {
+    font-size: 20px;
+    padding: 14px 20px;
+  }
+
+  .bio-section {
+    gap: 25px;
+  }
+
+  .bio-title {
+    font-size: 32px;
+    text-align: center;
+    margin-bottom: 15px;
+  }
+
+  .main-card {
+    font-size: 22px;
+    padding: 20px;
+    border-radius: 30px;
+  }
+
+  .sub-card {
+    width: 100%;
+    font-size: 18px;
+    padding: 15px 20px;
+    border-radius: 30px;
+  }
+
+  .goals-section,
+  .music-section,
+  .links-section,
+  .next-goals-section {
+    margin-top: 80px;
+  }
+
+  .goals-title,
+  .music-title,
+  .section-title {
+    font-size: 30px;
+    margin-bottom: 40px;
+  }
+
+  .goal-card {
+    gap: 20px;
+  }
+
+  .goal-img {
+    width: 220px;
+    height: 220px;
+    box-shadow: 10px 10px 4px rgba(0, 0, 0, 0.35);
+  }
+
+  .goal-label {
+    font-size: 28px;
+  }
+
+  .music-row {
+    gap: 15px;
+    margin-bottom: 40px;
+  }
+
+  .music-pill {
+    width: 100%;
+    flex: none;
+    height: 65px;
+    font-size: 26px;
+  }
+
+  .tg-note {
+    font-size: 16px;
+    padding: 16px 20px;
+    border-radius: 30px;
+  }
+
+  .social-pill {
+    width: 100%;
+    flex: none;
+    height: 75px;
+  }
+
+  .social-text {
+    font-size: 28px;
+  }
+
+  .next-goal-card {
+    width: 100%;
+    flex: none;
+    height: 90px;
+  }
+
+  .next-goal-text {
+    font-size: 22px;
+  }
+
+  .updates-section {
+    margin-top: 80px;
+    align-items: center;
+  }
+
+  .updates-header-pill {
+    font-size: 24px;
+    margin-bottom: 25px;
+  }
+
+  .updates-grid {
+    justify-content: center;
+    gap: 20px;
+  }
+
+  .update-card {
+    width: 100%;
+    min-height: 120px;
+    border-radius: 35px;
+    padding: 20px 25px;
+  }
+
+  .update-text {
+    font-size: 17px;
+  }
+
+  .notify-row {
+    justify-content: center;
+    margin-top: 40px;
+  }
+
+  .notify-btn {
+    font-size: 18px;
+    padding: 14px 25px;
+  }
+
+  .modal-window {
+    padding: 25px 20px;
+    border-radius: 30px;
+  }
+
+  .modal-title {
+    font-size: 22px;
+  }
+
+  .site-footer {
+    min-height: 140px;
+  }
+
+  .footer-text {
+    font-size: 22px;
+  }
+}
