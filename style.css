@@ -888,7 +888,43 @@ text-shadow: 0 10px 16px rgba(255, 255, 255, 0.25);
   font-family: 'Anonymous Pro', monospace;
   font-size: 16px;
   cursor: pointer;
+
+  .site-footer {
+    min-height: 140px;
+  }
+
+  .footer-text {
+    font-size: 22px;
+  }
+
+  .admin-bottom-row {
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .admin-bottom-row .login-pill-btn {
+    width: 100%;
+  }
+
+  .tracks-subtitle {
+    font-size: 18px;
+    margin-bottom: 25px;
+  }
+
+  .tracks-row {
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 40px;
+  }
+
+  .track-pill {
+    width: 100%;
+    flex: none;
+    height: 60px;
+    font-size: 22px;
+  }
 }
+
 
 @media (max-width: 768px) {
   .private-links-row {
@@ -1101,3 +1137,4 @@ text-shadow: 0 10px 16px rgba(255, 255, 255, 0.25);
     height: 60px;
     font-size: 22px;
   }
+
