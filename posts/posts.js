@@ -157,7 +157,8 @@ loginForm.addEventListener('submit', async (e) => {
     isSubAdmin = true;
     accessToken = null;
     saveSessionData('wersus_sub_admin', 'true');
-    saveSessionData('wersus_sub_admin_login', subData[0].login || loginInput);
+    saveSessionData('wersus_sub_admin_login', loginInput);
+
     removeSessionData('wersus_admin_token');
     loginModal.classList.remove('active');
     loginForm.reset();
