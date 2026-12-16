@@ -327,7 +327,7 @@ postForm.addEventListener('submit', async (e) => {
       });
 
       if (!uploadRes.ok) {
-        const errData = await res.json();
+        const errData = await uploadRes.json();
         throw new Error(errData.message || 'Ошибка загрузки картинки');
       }
 
