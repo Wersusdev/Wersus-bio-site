@@ -88,7 +88,7 @@ function updateAdminUI() {
     adminToggleBtn.style.display = 'none';
     logoutBtn.style.display = 'block';
     adminSubControls.style.display = 'flex';
-    if (openRequestsBtn) openRequestsBtn.style.display = 'block';
+    if (openRequestsBtn) openRequestsBtn.style.display = 'none';
     if (openAdminsBtn) openAdminsBtn.style.display = 'none';
     if (userStatusPill) {
       const subName = getSessionData('wersus_sub_admin_login') || 'Admin';
@@ -196,7 +196,6 @@ loginForm.addEventListener('submit', async (e) => {
       isGuestApproved = false;
       saveSessionData('wersus_sub_admin', 'true');
       saveSessionData('wersus_sub_admin_login', loginInput);
-
       removeSessionData('wersus_admin_token');
       removeSessionData('wersus_guest_approved');
       removeSessionData('wersus_guest_login');
@@ -656,6 +655,7 @@ const requestsList = document.getElementById('requestsList');
 
 if (openRequestsBtn && requestsModal) {
   openRequestsBtn.addEventListener('click', () => {
+    if (!accessToken) return;
     requestsModal.classList.add('active');
     loadGuestRequests();
   });
@@ -666,6 +666,7 @@ if (openRequestsBtn && requestsModal) {
 }
 
 async function loadGuestRequests() {
+  if (!accessToken) return;
   try {
     const res = await fetch(PROJECT_URL + '/rest/v1/guest_accounts?select=*&order=created_at.desc', {
       headers: { 'apikey': API_KEY }
@@ -713,12 +714,13 @@ async function loadGuestRequests() {
 }
 
 async function updateGuestStatus(id, status) {
+  if (!accessToken) return;
   try {
     const res = await fetch(PROJECT_URL + '/rest/v1/guest_accounts?id=eq.' + id, {
       method: 'PATCH',
       headers: {
         'apikey': API_KEY,
-        'Authorization': 'Bearer ' + (accessToken || API_KEY),
+        'Authorization': 'Bearer ' + accessToken,
         'Content-Type': 'application/json',
         'Prefer': 'return=minimal'
       },
@@ -732,13 +734,14 @@ async function updateGuestStatus(id, status) {
 }
 
 async function deleteGuestAccount(id) {
+  if (!accessToken) return;
   if (!confirm('Удалить аккаунт?')) return;
   try {
     const res = await fetch(PROJECT_URL + '/rest/v1/guest_accounts?id=eq.' + id, {
       method: 'DELETE',
       headers: {
         'apikey': API_KEY,
-        'Authorization': 'Bearer ' + (accessToken || API_KEY)
+        'Authorization': 'Bearer ' + accessToken
       }
     });
     if (!res.ok) throw new Error('Ошибка удаления');
@@ -755,6 +758,7 @@ const adminsList = document.getElementById('adminsList');
 
 if (openAdminsBtn && adminsModal) {
   openAdminsBtn.addEventListener('click', () => {
+    if (!accessToken) return;
     adminsModal.classList.add('active');
     loadSiteAdmins();
   });
@@ -767,6 +771,7 @@ if (openAdminsBtn && adminsModal) {
 if (addAdminForm) {
   addAdminForm.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (!accessToken) return;
     const login = document.getElementById('newAdminLoginInput').value.trim();
     const password = document.getElementById('newAdminPassInput').value.trim();
 
@@ -797,6 +802,7 @@ if (addAdminForm) {
 }
 
 async function loadSiteAdmins() {
+  if (!accessToken) return;
   try {
     const res = await fetch(PROJECT_URL + '/rest/v1/site_admins?select=*&order=created_at.desc', {
       headers: { 'apikey': API_KEY }
@@ -834,6 +840,7 @@ async function loadSiteAdmins() {
 }
 
 async function deleteSiteAdmin(id) {
+  if (!accessToken) return;
   if (!confirm('Удалить этого админа?')) return;
   try {
     const res = await fetch(PROJECT_URL + '/rest/v1/site_admins?id=eq.' + id, {
