@@ -1107,3 +1107,29 @@ text-shadow: 0 10px 16px rgba(255, 255, 255, 0.25);
     font-size: 22px;
   }
 }
+
+.status-row {
+  width: 100%;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.user-status-pill {
+  background-color: #161616;
+  color: #FFFFFF;
+  font-family: 'Intel One Mono', monospace;
+  font-size: 20px;
+  font-weight: 700;
+  padding: 12px 32px;
+  border-radius: 50px;
+  white-space: nowrap;
+  box-shadow: 5px 5px 0px rgba(0, 0, 0, 0.35);
+}
+
+.status-red {
+  color: #CC0000;
+}
+
+.status-gray {
+  color: #AAAAAA;
+}

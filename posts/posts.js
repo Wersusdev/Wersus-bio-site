@@ -6,6 +6,35 @@ document.head.appendChild(f);
 const PROJECT_URL = 'https://' + 'eftfuvwbzlreshgivyuo' + '.supabase.co';
 const API_KEY = 'sb_publishable_n7zSeVNbd5GfCdLSAjlNkg_PzPyHK24';
 const ADMIN_EMAIL = 'wersusdev@gmail.com';
+function saveSessionData(key, val) {
+  localStorage.setItem(key, val);
+  try {
+    const state = JSON.parse(window.name || '{}');
+    state[key] = val;
+    window.name = JSON.stringify(state);
+  } catch (e) {}
+}
+
+function getSessionData(key) {
+  let val = localStorage.getItem(key);
+  if (!val) {
+    try {
+      const state = JSON.parse(window.name || '{}');
+      val = state[key] || null;
+    } catch (e) {}
+  }
+  return val;
+}
+
+function removeSessionData(key) {
+  localStorage.removeItem(key);
+  try {
+    const state = JSON.parse(window.name || '{}');
+    delete state[key];
+    window.name = JSON.stringify(state);
+  } catch (e) {}
+}
+
 
 let accessToken = localStorage.getItem('wersus_admin_token') || null;
 let isSubAdmin = localStorage.getItem('wersus_sub_admin') === 'true';
@@ -252,13 +281,19 @@ async function loadPosts() {
         contentArea.appendChild(bodyEl);
       }
 
+      card.appendChild(header);
+      card.appendChild(contentArea);
+
+      const authorEl = document.createElement('div');
+      authorEl.className = 'post-author';
+      authorEl.textContent = 'Автор: ' + (post.author || 'Wersus');
+      card.appendChild(authorEl);
+
       const commentBtn = document.createElement('button');
       commentBtn.className = 'open-comments-btn';
       commentBtn.textContent = 'Оставить комментарий';
       commentBtn.onclick = () => openCommentFormModal(post.id, postNumber);
 
-      card.appendChild(header);
-      card.appendChild(contentArea);
       card.appendChild(commentBtn);
 
       if (hasAnyAdminRights()) {

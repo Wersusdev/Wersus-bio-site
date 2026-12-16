@@ -6,9 +6,39 @@ document.head.appendChild(f);
 const PROJECT_URL = 'https://' + 'eftfuvwbzlreshgivyuo' + '.supabase.co';
 const API_KEY = 'sb_publishable_n7zSeVNbd5GfCdLSAjlNkg_PzPyHK24';
 const ADMIN_EMAIL = 'wersusdev@gmail.com';
+function saveSessionData(key, val) {
+  localStorage.setItem(key, val);
+  try {
+    const state = JSON.parse(window.name || '{}');
+    state[key] = val;
+    window.name = JSON.stringify(state);
+  } catch (e) {}
+}
+
+function getSessionData(key) {
+  let val = localStorage.getItem(key);
+  if (!val) {
+    try {
+      const state = JSON.parse(window.name || '{}');
+      val = state[key] || null;
+    } catch (e) {}
+  }
+  return val;
+}
+
+function removeSessionData(key) {
+  localStorage.removeItem(key);
+  try {
+    const state = JSON.parse(window.name || '{}');
+    delete state[key];
+    window.name = JSON.stringify(state);
+  } catch (e) {}
+}
+
 
 let accessToken = localStorage.getItem('wersus_admin_token') || null;
 let isSubAdmin = localStorage.getItem('wersus_sub_admin') === 'true';
+let isGuestApproved = localStorage.getItem('wersus_guest_approved') === 'true';
 
 const adminToggleBtn = document.getElementById('adminToggleBtn');
 const adminSubControls = document.getElementById('adminSubControls');
@@ -18,6 +48,7 @@ const loginModal = document.getElementById('loginModal');
 const closeLoginBtn = document.getElementById('closeLoginBtn');
 const loginForm = document.getElementById('loginForm');
 const logoutBtn = document.getElementById('logoutBtn');
+const userStatusPill = document.getElementById('userStatusPill');
 
 const updateModal = document.getElementById('updateModal');
 const updateModalTitle = document.getElementById('updateModalTitle');
@@ -42,7 +73,6 @@ function hasAnyAdminRights() {
   return Boolean(accessToken || isSubAdmin);
 }
 
-
 function updateAdminUI() {
   if (accessToken) {
     adminToggleBtn.style.display = 'none';
@@ -50,23 +80,44 @@ function updateAdminUI() {
     adminSubControls.style.display = 'flex';
     if (openRequestsBtn) openRequestsBtn.style.display = 'block';
     if (openAdminsBtn) openAdminsBtn.style.display = 'block';
+    if (userStatusPill) {
+      userStatusPill.style.display = 'inline-block';
+      userStatusPill.innerHTML = 'Wersus: Зарегистрирован <span class="status-red">(Owner)</span>';
+    }
   } else if (isSubAdmin) {
     adminToggleBtn.style.display = 'none';
     logoutBtn.style.display = 'block';
     adminSubControls.style.display = 'flex';
     if (openRequestsBtn) openRequestsBtn.style.display = 'block';
     if (openAdminsBtn) openAdminsBtn.style.display = 'none';
+    if (userStatusPill) {
+      const subName = localStorage.getItem('wersus_sub_admin_login') || 'Admin';
+      userStatusPill.style.display = 'inline-block';
+      userStatusPill.innerHTML = subName + ': Зарегистрирован <span class="status-red">(Admin)</span>';
+    }
+  } else if (isGuestApproved) {
+    adminToggleBtn.style.display = 'none';
+    logoutBtn.style.display = 'block';
+    adminSubControls.style.display = 'none';
+    if (openRequestsBtn) openRequestsBtn.style.display = 'none';
+    if (openAdminsBtn) openAdminsBtn.style.display = 'none';
+    if (userStatusPill) {
+      const guestLogin = localStorage.getItem('wersus_guest_login') || 'User';
+      userStatusPill.style.display = 'inline-block';
+      userStatusPill.innerHTML = guestLogin + ':<span class="status-gray">подтвержден</span>';
+    }
   } else {
     adminToggleBtn.style.display = 'block';
     logoutBtn.style.display = 'none';
     adminSubControls.style.display = 'none';
     if (openRequestsBtn) openRequestsBtn.style.display = 'none';
     if (openAdminsBtn) openAdminsBtn.style.display = 'none';
+    if (userStatusPill) {
+      userStatusPill.style.display = 'none';
+    }
   }
   loadUpdates();
 }
-
-
 
 async function checkInitialAdmin() {
   if (accessToken) {
@@ -121,28 +172,63 @@ loginForm.addEventListener('submit', async (e) => {
 
       accessToken = data.access_token;
       isSubAdmin = false;
+      isGuestApproved = false;
       localStorage.setItem('wersus_admin_token', accessToken);
       localStorage.removeItem('wersus_sub_admin');
+      localStorage.removeItem('wersus_sub_admin_login');
+      localStorage.removeItem('wersus_guest_approved');
+      localStorage.removeItem('wersus_guest_login');
       loginModal.classList.remove('active');
       loginForm.reset();
       updateAdminUI();
       return;
     }
 
-    const url = PROJECT_URL + '/rest/v1/site_admins?login=eq.' + encodeURIComponent(loginInput) + '&password=eq.' + encodeURIComponent(password) + '&select=*';
-    const subRes = await fetch(url, {
+    const adminUrl = PROJECT_URL + '/rest/v1/site_admins?login=eq.' + encodeURIComponent(loginInput) + '&password=eq.' + encodeURIComponent(password) + '&select=*';
+    const subRes = await fetch(adminUrl, {
       headers: { 'apikey': API_KEY }
     });
     const subData = await subRes.json();
 
-    if (!subRes.ok || subData.length === 0) {
+    if (subRes.ok && subData.length > 0) {
+      isSubAdmin = true;
+      accessToken = null;
+      isGuestApproved = false;
+      localStorage.setItem('wersus_sub_admin', 'true');
+      localStorage.setItem('wersus_sub_admin_login', subData[0].login || loginInput);
+      localStorage.removeItem('wersus_admin_token');
+      localStorage.removeItem('wersus_guest_approved');
+      localStorage.removeItem('wersus_guest_login');
+      loginModal.classList.remove('active');
+      loginForm.reset();
+      updateAdminUI();
+      return;
+    }
+
+    const guestUrl = PROJECT_URL + '/rest/v1/guest_accounts?login=eq.' + encodeURIComponent(loginInput) + '&password=eq.' + encodeURIComponent(password) + '&select=*';
+    const guestRes = await fetch(guestUrl, {
+      headers: { 'apikey': API_KEY }
+    });
+    const guestData = await guestRes.json();
+
+    if (!guestRes.ok || guestData.length === 0) {
       throw new Error('Неверный логин или пароль');
     }
 
-    isSubAdmin = true;
+    const acc = guestData[0];
+    if (acc.status !== 'approved') {
+      throw new Error('Твоя заявка ещё не подтверждена владельцем!');
+    }
+
+    isGuestApproved = true;
     accessToken = null;
-    localStorage.setItem('wersus_sub_admin', 'true');
+    isSubAdmin = false;
+    localStorage.setItem('wersus_guest_approved', 'true');
+    localStorage.setItem('wersus_guest_login', acc.login || loginInput);
+    sessionStorage.setItem('wersus_tab_access', 'true');
     localStorage.removeItem('wersus_admin_token');
+    localStorage.removeItem('wersus_sub_admin');
+    localStorage.removeItem('wersus_sub_admin_login');
     loginModal.classList.remove('active');
     loginForm.reset();
     updateAdminUI();
@@ -154,8 +240,13 @@ loginForm.addEventListener('submit', async (e) => {
 logoutBtn.addEventListener('click', () => {
   accessToken = null;
   isSubAdmin = false;
+  isGuestApproved = false;
   localStorage.removeItem('wersus_admin_token');
   localStorage.removeItem('wersus_sub_admin');
+  localStorage.removeItem('wersus_sub_admin_login');
+  localStorage.removeItem('wersus_guest_approved');
+  localStorage.removeItem('wersus_guest_login');
+  sessionStorage.removeItem('wersus_tab_access');
   updateAdminUI();
 });
 
@@ -318,8 +409,7 @@ if (notifyBtn && notifyModal) {
   });
 
   notifyModal.addEventListener('click', (e) => {
-
-        if (e.target === notifyModal) {
+    if (e.target === notifyModal) {
       notifyModal.classList.remove('active');
     }
   });
@@ -432,6 +522,11 @@ let pendingTargetPage = '';
 
 document.querySelectorAll('.private-nav-pill').forEach(btn => {
   btn.addEventListener('click', () => {
+    if (isGuestApproved || hasAnyAdminRights()) {
+      sessionStorage.setItem('wersus_tab_access', 'true');
+      window.location.href = btn.dataset.target;
+      return;
+    }
     pendingTargetPage = btn.dataset.target;
     tabLoginBtn.click();
     guestAuthModal.classList.add('active');
@@ -544,6 +639,7 @@ if (guestLoginForm) {
       }
 
       localStorage.setItem('wersus_guest_approved', 'true');
+      localStorage.setItem('wersus_guest_login', acc.login || login);
       sessionStorage.setItem('wersus_tab_access', 'true');
       guestAuthModal.classList.remove('active');
       window.location.href = pendingTargetPage || 'literature/literature.html';
@@ -650,7 +746,6 @@ async function deleteGuestAccount(id) {
     alert(err.message);
   }
 }
-
 
 const adminsModal = document.getElementById('adminsModal');
 const closeAdminsBtn = document.getElementById('closeAdminsBtn');

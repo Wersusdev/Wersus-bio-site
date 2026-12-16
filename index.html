@@ -3,33 +3,47 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=8">
   <link rel="icon" type="image/jpg" href="Images/icon.jpg">
   <title>WersusDev BIO</title>
 </head>
 <body>
 
-  <div class="container">
-    <div class="top-nav-section">
-      <div class="nav-hint-bar">
-        Все кнопки на этом сайте кликабельны!
-      </div>
-
-      <div class="nav-buttons-row">
-        <a href="index.html" class="nav-pill">Главная</a>
-        <a href="hate/hate.html" class="nav-pill nav-pill-wide">Напиши гадость!(CLICK)</a>
-        <a href="posts/posts.html" class="nav-pill">Мои посты</a>
-
-        <button class="login-pill-btn" id="adminToggleBtn">Вход</button>
-        <button class="login-pill-btn logout-pill-btn" id="logoutBtn" style="display: none;">Выйти</button>
-      </div>
-
-      <div class="admin-bottom-row" id="adminSubControls" style="display: none;">
-        <button class="login-pill-btn" id="openCreateUpdateBtn">+ Обнова</button>
-        <button class="login-pill-btn" id="openRequestsBtn" style="display: none;">Заявки</button>
-        <button class="login-pill-btn" id="openAdminsBtn" style="display: none;">Админы</button>
-      </div>
+<div class="container">
+  <div class="top-nav-section">
+    <div class="nav-hint-bar">
+      Все кнопки на этом сайте кликабельны!
     </div>
+    <div class="nav-buttons-row">
+      <a href="index.html" class="nav-pill">Главная</a>
+      <a href="hate/hate.html" class="nav-pill nav-pill-wide">Напиши гадость!(CLICK)</a>
+      <a href="posts/posts.html" class="nav-pill">Мои посты</a>
+
+      <button class="login-pill-btn" id="adminToggleBtn">Вход</button>
+      <button class="login-pill-btn logout-pill-btn" id="logoutBtn" style="display: none;">Выйти</button>
+    </div>
+
+    <div class="status-row">
+      <div id="userStatusPill" class="user-status-pill" style="display: none;"></div>
+    </div>
+
+    <div class="admin-bottom-row" id="adminSubControls" style="display: none;">
+      <button class="login-pill-btn" id="openCreateUpdateBtn">+ Обнова</button>
+      <button class="login-pill-btn" id="openRequestsBtn" style="display: none;">Заявки</button>
+      <button class="login-pill-btn" id="openAdminsBtn" style="display: none;">Админы</button>
+    </div>
+
+
+    <div class="admin-bottom-row" id="adminSubControls" style="display: none;">
+      <button class="login-pill-btn" id="openCreateUpdateBtn">+ Обнова</button>
+      <button class="login-pill-btn" id="openRequestsBtn" style="display: none;">Заявки</button>
+      <button class="login-pill-btn" id="openAdminsBtn" style="display: none;">Админы</button>
+    </div>
+
+    <div class="status-row">
+      <div id="userStatusPill" class="user-status-pill" style="display: none;"></div>
+    </div>
+  </div>
 
     <div class="bio-section">
       <h2 class="bio-title">Welcome to my bio!</h2>

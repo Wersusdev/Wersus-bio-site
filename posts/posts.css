@@ -618,3 +618,23 @@ body {
     font-size: 20px;
   }
 }
+
+.post-author {
+  text-align: center;
+  font-size: 16px;
+  color: #888888;
+  margin-top: 4px;
+}
+
+.post-author span {
+  color: #CC0000;
+  font-weight: 700;
+}
+
+.post-author {
+  text-align: center;
+  font-size: 20px;
+  font-weight: 400;
+  color: #FFFFFF;
+  width: 100%;
+}
