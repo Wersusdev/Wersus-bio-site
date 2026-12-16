@@ -6,6 +6,7 @@ document.head.appendChild(f);
 const PROJECT_URL = 'https://' + 'eftfuvwbzlreshgivyuo' + '.supabase.co';
 const API_KEY = 'sb_publishable_n7zSeVNbd5GfCdLSAjlNkg_PzPyHK24';
 const ADMIN_EMAIL = 'wersusdev@gmail.com';
+
 function saveSessionData(key, val) {
   localStorage.setItem(key, val);
   try {
@@ -35,9 +36,8 @@ function removeSessionData(key) {
   } catch (e) {}
 }
 
-
-let accessToken = localStorage.getItem('wersus_admin_token') || null;
-let isSubAdmin = localStorage.getItem('wersus_sub_admin') === 'true';
+let accessToken = getSessionData('wersus_admin_token') || null;
+let isSubAdmin = getSessionData('wersus_sub_admin') === 'true';
 let viewedPosts = JSON.parse(sessionStorage.getItem('viewed_posts') || '[]');
 
 const adminToggleBtn = document.getElementById('adminToggleBtn');
@@ -74,6 +74,11 @@ const sendCommentBtn = document.getElementById('sendCommentBtn');
 
 function hasAnyAdminRights() {
   return Boolean(accessToken || isSubAdmin);
+}
+
+function getCurrentStaffNick() {
+  if (accessToken) return 'Wersus';
+  return getSessionData('wersus_sub_admin_login') || 'Admin';
 }
 
 function getNowDateTime() {
@@ -130,8 +135,9 @@ loginForm.addEventListener('submit', async (e) => {
 
       accessToken = data.access_token;
       isSubAdmin = false;
-      localStorage.setItem('wersus_admin_token', accessToken);
-      localStorage.removeItem('wersus_sub_admin');
+      saveSessionData('wersus_admin_token', accessToken);
+      removeSessionData('wersus_sub_admin');
+      removeSessionData('wersus_sub_admin_login');
       loginModal.classList.remove('active');
       loginForm.reset();
       updateAdminUI();
@@ -150,8 +156,9 @@ loginForm.addEventListener('submit', async (e) => {
 
     isSubAdmin = true;
     accessToken = null;
-    localStorage.setItem('wersus_sub_admin', 'true');
-    localStorage.removeItem('wersus_admin_token');
+    saveSessionData('wersus_sub_admin', 'true');
+    saveSessionData('wersus_sub_admin_login', subData[0].login || loginInput);
+    removeSessionData('wersus_admin_token');
     loginModal.classList.remove('active');
     loginForm.reset();
     updateAdminUI();
@@ -163,8 +170,9 @@ loginForm.addEventListener('submit', async (e) => {
 logoutBtn.addEventListener('click', () => {
   accessToken = null;
   isSubAdmin = false;
-  localStorage.removeItem('wersus_admin_token');
-  localStorage.removeItem('wersus_sub_admin');
+  removeSessionData('wersus_admin_token');
+  removeSessionData('wersus_sub_admin');
+  removeSessionData('wersus_sub_admin_login');
   updateAdminUI();
 });
 
@@ -241,7 +249,7 @@ async function loadPosts() {
         wrapper.classList.add('post-item-wide');
       }
       wrapper.dataset.id = post.id;
-      
+
       const card = document.createElement('div');
       card.className = 'post-card';
 
@@ -376,6 +384,10 @@ postForm.addEventListener('submit', async (e) => {
       image_url: finalImageUrl
     };
 
+    if (!id) {
+      payload.author = getCurrentStaffNick();
+    }
+
     let url = PROJECT_URL + '/rest/v1/posts';
     let method = 'POST';
 
@@ -444,9 +456,9 @@ function openCommentFormModal(postId, postNumber) {
   commentPostNum.value = postNumber;
   commentsModalTitle.textContent = 'Комментарий к посту #' + postNumber;
   if (hasAnyAdminRights()) {
-    commentAuthorInput.value = 'Wersus';
+    commentAuthorInput.value = getCurrentStaffNick();
   } else {
-    commentAuthorInput.value = localStorage.getItem('wersus_guest_nick') || '';
+    commentAuthorInput.value = getSessionData('wersus_guest_login') || getSessionData('wersus_guest_nick') || '';
   }
   commentTextInput.value = '';
   commentsModal.classList.add('active');
@@ -520,16 +532,16 @@ commentForm.addEventListener('submit', async (e) => {
   const postId = Number(commentPostId.value);
   const postNum = Number(commentPostNum.value);
   const rawNick = commentAuthorInput.value.trim();
-  const authorVal = rawNick || (hasAnyAdminRights() ? 'Wersus' : 'AnonUser');
+  const authorVal = rawNick || (hasAnyAdminRights() ? getCurrentStaffNick() : 'AnonUser');
   const textVal = commentTextInput.value.trim();
   const isAdminComment = hasAnyAdminRights();
   if (!textVal) return;
 
   if (!hasAnyAdminRights()) {
     if (rawNick) {
-      localStorage.setItem('wersus_guest_nick', rawNick);
+      saveSessionData('wersus_guest_nick', rawNick);
     } else {
-      localStorage.removeItem('wersus_guest_nick');
+      removeSessionData('wersus_guest_nick');
     }
   }
 
@@ -615,4 +627,3 @@ async function deleteComment(commentId) {
 }
 
 updateAdminUI();
-
