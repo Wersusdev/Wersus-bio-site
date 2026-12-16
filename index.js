@@ -6,6 +6,7 @@ document.head.appendChild(f);
 const PROJECT_URL = 'https://' + 'eftfuvwbzlreshgivyuo' + '.supabase.co';
 const API_KEY = 'sb_publishable_n7zSeVNbd5GfCdLSAjlNkg_PzPyHK24';
 const ADMIN_EMAIL = 'wersusdev@gmail.com';
+
 function saveSessionData(key, val) {
   localStorage.setItem(key, val);
   try {
@@ -35,10 +36,9 @@ function removeSessionData(key) {
   } catch (e) {}
 }
 
-
-let accessToken = localStorage.getItem('wersus_admin_token') || null;
-let isSubAdmin = localStorage.getItem('wersus_sub_admin') === 'true';
-let isGuestApproved = localStorage.getItem('wersus_guest_approved') === 'true';
+let accessToken = getSessionData('wersus_admin_token') || null;
+let isSubAdmin = getSessionData('wersus_sub_admin') === 'true';
+let isGuestApproved = getSessionData('wersus_guest_approved') === 'true';
 
 const adminToggleBtn = document.getElementById('adminToggleBtn');
 const adminSubControls = document.getElementById('adminSubControls');
@@ -91,7 +91,7 @@ function updateAdminUI() {
     if (openRequestsBtn) openRequestsBtn.style.display = 'block';
     if (openAdminsBtn) openAdminsBtn.style.display = 'none';
     if (userStatusPill) {
-      const subName = localStorage.getItem('wersus_sub_admin_login') || 'Admin';
+      const subName = getSessionData('wersus_sub_admin_login') || 'Admin';
       userStatusPill.style.display = 'inline-block';
       userStatusPill.innerHTML = subName + ': Зарегистрирован <span class="status-red">(Admin)</span>';
     }
@@ -102,7 +102,7 @@ function updateAdminUI() {
     if (openRequestsBtn) openRequestsBtn.style.display = 'none';
     if (openAdminsBtn) openAdminsBtn.style.display = 'none';
     if (userStatusPill) {
-      const guestLogin = localStorage.getItem('wersus_guest_login') || 'User';
+      const guestLogin = getSessionData('wersus_guest_login') || 'User';
       userStatusPill.style.display = 'inline-block';
       userStatusPill.innerHTML = guestLogin + ':<span class="status-gray">подтвержден</span>';
     }
@@ -130,11 +130,11 @@ async function checkInitialAdmin() {
       });
       if (!res.ok) {
         accessToken = null;
-        localStorage.removeItem('wersus_admin_token');
+        removeSessionData('wersus_admin_token');
       }
     } catch (e) {
       accessToken = null;
-      localStorage.removeItem('wersus_admin_token');
+      removeSessionData('wersus_admin_token');
     }
   }
   updateAdminUI();
@@ -173,11 +173,11 @@ loginForm.addEventListener('submit', async (e) => {
       accessToken = data.access_token;
       isSubAdmin = false;
       isGuestApproved = false;
-      localStorage.setItem('wersus_admin_token', accessToken);
-      localStorage.removeItem('wersus_sub_admin');
-      localStorage.removeItem('wersus_sub_admin_login');
-      localStorage.removeItem('wersus_guest_approved');
-      localStorage.removeItem('wersus_guest_login');
+      saveSessionData('wersus_admin_token', accessToken);
+      removeSessionData('wersus_sub_admin');
+      removeSessionData('wersus_sub_admin_login');
+      removeSessionData('wersus_guest_approved');
+      removeSessionData('wersus_guest_login');
       loginModal.classList.remove('active');
       loginForm.reset();
       updateAdminUI();
@@ -194,11 +194,11 @@ loginForm.addEventListener('submit', async (e) => {
       isSubAdmin = true;
       accessToken = null;
       isGuestApproved = false;
-      localStorage.setItem('wersus_sub_admin', 'true');
-      localStorage.setItem('wersus_sub_admin_login', subData[0].login || loginInput);
-      localStorage.removeItem('wersus_admin_token');
-      localStorage.removeItem('wersus_guest_approved');
-      localStorage.removeItem('wersus_guest_login');
+      saveSessionData('wersus_sub_admin', 'true');
+      saveSessionData('wersus_sub_admin_login', subData[0].login || loginInput);
+      removeSessionData('wersus_admin_token');
+      removeSessionData('wersus_guest_approved');
+      removeSessionData('wersus_guest_login');
       loginModal.classList.remove('active');
       loginForm.reset();
       updateAdminUI();
@@ -223,12 +223,12 @@ loginForm.addEventListener('submit', async (e) => {
     isGuestApproved = true;
     accessToken = null;
     isSubAdmin = false;
-    localStorage.setItem('wersus_guest_approved', 'true');
-    localStorage.setItem('wersus_guest_login', acc.login || loginInput);
+    saveSessionData('wersus_guest_approved', 'true');
+    saveSessionData('wersus_guest_login', acc.login || loginInput);
     sessionStorage.setItem('wersus_tab_access', 'true');
-    localStorage.removeItem('wersus_admin_token');
-    localStorage.removeItem('wersus_sub_admin');
-    localStorage.removeItem('wersus_sub_admin_login');
+    removeSessionData('wersus_admin_token');
+    removeSessionData('wersus_sub_admin');
+    removeSessionData('wersus_sub_admin_login');
     loginModal.classList.remove('active');
     loginForm.reset();
     updateAdminUI();
@@ -241,11 +241,11 @@ logoutBtn.addEventListener('click', () => {
   accessToken = null;
   isSubAdmin = false;
   isGuestApproved = false;
-  localStorage.removeItem('wersus_admin_token');
-  localStorage.removeItem('wersus_sub_admin');
-  localStorage.removeItem('wersus_sub_admin_login');
-  localStorage.removeItem('wersus_guest_approved');
-  localStorage.removeItem('wersus_guest_login');
+  removeSessionData('wersus_admin_token');
+  removeSessionData('wersus_sub_admin');
+  removeSessionData('wersus_sub_admin_login');
+  removeSessionData('wersus_guest_approved');
+  removeSessionData('wersus_guest_login');
   sessionStorage.removeItem('wersus_tab_access');
   updateAdminUI();
 });
@@ -396,7 +396,7 @@ const subscriberEmailInput = document.getElementById('subscriberEmailInput');
 const confirmNotifyBtn = document.getElementById('confirmNotifyBtn');
 
 if (notifyBtn && notifyModal) {
-  if (localStorage.getItem('wersus_subscribed_email')) {
+  if (getSessionData('wersus_subscribed_email')) {
     notifyBtn.textContent = 'Уведомления подключены';
   }
 
@@ -436,7 +436,7 @@ if (notifyBtn && notifyModal) {
       if (!res.ok) {
         const errData = await res.json();
         if (errData.code === '23505') {
-          localStorage.setItem('wersus_subscribed_email', email);
+          saveSessionData('wersus_subscribed_email', email);
           notifyBtn.textContent = 'Уведомления подключены';
           notifyModal.classList.remove('active');
           alert('Эта почта уже подписана на уведомления!');
@@ -445,7 +445,7 @@ if (notifyBtn && notifyModal) {
         throw new Error(errData.message || 'Ошибка подписки');
       }
 
-      localStorage.setItem('wersus_subscribed_email', email);
+      saveSessionData('wersus_subscribed_email', email);
       notifyBtn.textContent = 'Уведомления подключены';
       notifyForm.reset();
       notifyModal.classList.remove('active');
@@ -614,7 +614,7 @@ if (guestLoginForm) {
         const authData = await authRes.json();
         if (authRes.ok && authData.access_token) {
           accessToken = authData.access_token;
-          localStorage.setItem('wersus_admin_token', accessToken);
+          saveSessionData('wersus_admin_token', accessToken);
           sessionStorage.setItem('wersus_tab_access', 'true');
           guestAuthModal.classList.remove('active');
           window.location.href = pendingTargetPage || 'literature/literature.html';
@@ -638,8 +638,8 @@ if (guestLoginForm) {
         return;
       }
 
-      localStorage.setItem('wersus_guest_approved', 'true');
-      localStorage.setItem('wersus_guest_login', acc.login || login);
+      saveSessionData('wersus_guest_approved', 'true');
+      saveSessionData('wersus_guest_login', acc.login || login);
       sessionStorage.setItem('wersus_tab_access', 'true');
       guestAuthModal.classList.remove('active');
       window.location.href = pendingTargetPage || 'literature/literature.html';
