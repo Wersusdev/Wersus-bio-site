@@ -38,7 +38,7 @@ function removeSessionData(key) {
 
 let accessToken = getSessionData('wersus_admin_token') || null;
 let isSubAdmin = getSessionData('wersus_sub_admin') === 'true';
-let viewedPosts = JSON.parse(sessionStorage.getItem('viewed_posts') || '[]');
+let viewedPosts = JSON.parse(localStorage.getItem('viewed_posts') || '[]');
 
 const adminToggleBtn = document.getElementById('adminToggleBtn');
 const adminPanel = document.getElementById('adminPanel');
@@ -209,9 +209,9 @@ const postViewObserver = new IntersectionObserver((entries) => {
   entries.forEach(entry => {
     if (entry.isIntersecting) {
       const id = Number(entry.target.dataset.id);
-      if (!viewedPosts.includes(id)) {
+      if (!hasAnyAdminRights() && !viewedPosts.includes(id)) {
         viewedPosts.push(id);
-        sessionStorage.setItem('viewed_posts', JSON.stringify(viewedPosts));
+        localStorage.setItem('viewed_posts', JSON.stringify(viewedPosts));
 
         const viewSpan = entry.target.querySelector('.view-count');
         if (viewSpan) viewSpan.textContent = Number(viewSpan.textContent) + 1;
