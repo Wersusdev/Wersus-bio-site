@@ -141,14 +141,36 @@ async function deleteMessage(id) {
   if (!hasAnyAdminRights()) return;
   if (!confirm('Удалить это сообщение?')) return;
   try {
-    const res = await fetch(API_URL + '?id=eq.' + id, {
+    let res = await fetch(API_URL + '?id=eq.' + id, {
       method: 'DELETE',
       headers: {
         'apikey': API_KEY,
-        'Authorization': 'Bearer ' + (accessToken || API_KEY)
+        'Authorization': 'Bearer ' + (accessToken || API_KEY),
+        'Prefer': 'return=representation'
       }
     });
-    if (!res.ok) throw new Error('Ошибка удаления');
+
+    if (res.status === 401 && accessToken) {
+      res = await fetch(API_URL + '?id=eq.' + id, {
+        method: 'DELETE',
+        headers: {
+          'apikey': API_KEY,
+          'Authorization': 'Bearer ' + API_KEY,
+          'Prefer': 'return=representation'
+        }
+      });
+    }
+
+    if (!res.ok) {
+      const errData = await res.json();
+      throw new Error(errData.message || 'Ошибка удаления');
+    }
+
+    const deletedRows = await res.json();
+    if (!deletedRows || deletedRows.length === 0) {
+      throw new Error('База заблокировала удаление: проверь политику DELETE в Supabase RLS');
+    }
+
     loadMessages();
   } catch (err) {
     alert(err.message);
