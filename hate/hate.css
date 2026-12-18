@@ -309,3 +309,54 @@ body {
     gap: 14px;
   }
 }
+
+.anon-pill {
+  min-width: 320px;
+  max-width: 606px;
+  min-height: 150px;
+  background-color: #D9D9D9;
+  color: #111111;
+  border-radius: 50px;
+  padding: 35px 45px 25px 45px;
+  font-size: 28px;
+  line-height: 1.3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  text-align: center;
+  word-break: break-word;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.35);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  animation: popIn 0.3s ease;
+}
+
+.anon-date {
+  font-size: 16px;
+  color: #555555;
+  align-self: flex-end;
+  margin-top: auto;
+}
+
+.anon-del-btn {
+  position: absolute;
+  top: 14px;
+  right: 20px;
+  background: #2B2B2B;
+  color: #FFFFFF;
+  border: 1px solid #555555;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.anon-del-btn:hover {
+  background: #AA2222;
+  transform: scale(1.1);
+}
