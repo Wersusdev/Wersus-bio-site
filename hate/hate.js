@@ -50,6 +50,33 @@ const wall = document.getElementById('messagesWall');
 
 const COOLDOWN_MS = 24 * 60 * 60 * 1000;
 
+function getRemainingCooldown() {
+  const lastSent = Number(localStorage.getItem('wersus_anon_last_sent') || 0);
+  if (!lastSent) return 0;
+  const remaining = COOLDOWN_MS - (Date.now() - lastSent);
+  return remaining > 0 ? remaining : 0;
+}
+
+function updateCooldownUI() {
+  const remaining = getRemainingCooldown();
+  if (remaining > 0) {
+    const hours = Math.floor(remaining / (1000 * 60 * 60));
+    const minutes = Math.floor((remaining % (1000 * 60 * 60)) / (1000 * 60));
+    sendBtn.disabled = true;
+    sendBtn.textContent = 'КД: ' + hours + 'ч ' + minutes + 'м';
+    input.disabled = true;
+    input.placeholder = 'Следующее сообщение через ' + hours + ' ч. ' + minutes + ' мин.';
+  } else {
+    sendBtn.disabled = false;
+    sendBtn.textContent = 'Отправить';
+    input.disabled = false;
+    input.placeholder = 'Напиши сюда что-нибудь анонимно...';
+  }
+}
+
+setInterval(updateCooldownUI, 30000);
+updateCooldownUI();
+
 function formatDate(isoString) {
   const date = isoString ? new Date(isoString) : new Date();
   const dd = String(date.getDate()).padStart(2, '0');
@@ -133,18 +160,13 @@ form.addEventListener('submit', async function(e) {
   const text = input.value.trim();
   if (!text) return;
 
-  if (!hasAnyAdminRights()) {
-    const lastSent = Number(localStorage.getItem('wersus_anon_last_sent') || 0);
-    const now = Date.now();
-    const diff = now - lastSent;
-
-    if (diff < COOLDOWN_MS) {
-      const remaining = COOLDOWN_MS - diff;
-      const hours = Math.floor(remaining / (1000 * 60 * 60));
-      const minutes = Math.floor((remaining % (1000 * 60 * 60)) / (1000 * 60));
-      alert('КД на отправку: следующее сообщение можно написать через ' + hours + ' ч. ' + minutes + ' мин.');
-      return;
-    }
+  const remaining = getRemainingCooldown();
+  if (remaining > 0) {
+    const hours = Math.floor(remaining / (1000 * 60 * 60));
+    const minutes = Math.floor((remaining % (1000 * 60 * 60)) / (1000 * 60));
+    alert('КД на отправку: следующее сообщение можно написать через ' + hours + ' ч. ' + minutes + ' мин.');
+    updateCooldownUI();
+    return;
   }
 
   sendBtn.disabled = true;
@@ -172,8 +194,7 @@ form.addEventListener('submit', async function(e) {
   } catch (err) {
     alert('Ошибка отправки: ' + err.message);
   } finally {
-    sendBtn.disabled = false;
-    sendBtn.textContent = 'Отправить';
+    updateCooldownUI();
   }
 });
 
