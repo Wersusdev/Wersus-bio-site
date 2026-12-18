@@ -1,6 +1,6 @@
 const f = document.createElement('link');
 f.rel = 'stylesheet';
-f.href = 'https://googleapis.com';
+f.href = 'https://fonts.' + 'googleapis.' + 'com/css2?family=Anonymous+Pro:wght@400;700&display=swap';
 document.head.appendChild(f);
 
 const openRulesBtn = document.getElementById('openRulesBtn');
@@ -21,7 +21,7 @@ rulesModal.addEventListener('click', (e) => {
   }
 });
 
-const PROJECT_URL = 'https://supabase.co';
+const PROJECT_URL = 'https://' + 'eftfuvwbzlreshgivyuo' + '.supabase.co';
 const API_URL = PROJECT_URL + '/rest/v1/messages';
 const API_KEY = 'sb_publishable_n7zSeVNbd5GfCdLSAjlNkg_PzPyHK24';
 
@@ -48,7 +48,7 @@ const input = document.getElementById('messageInput');
 const sendBtn = document.getElementById('sendBtn');
 const wall = document.getElementById('messagesWall');
 
-const COOLDOWN_MS = 24 * 60 * 60 * 1000; // 24 часа в миллисекундах
+const COOLDOWN_MS = 24 * 60 * 60 * 1000;
 
 function formatDate(isoString) {
   const date = isoString ? new Date(isoString) : new Date();
@@ -57,7 +57,7 @@ function formatDate(isoString) {
   const yyyy = date.getFullYear();
   const hh = String(date.getHours()).padStart(2, '0');
   const min = String(date.getMinutes()).padStart(2, '0');
-  return `${dd}.${mm}.${yyyy} ${hh}:${min}`;
+  return dd + '.' + mm + '.' + yyyy + ' ' + hh + ':' + min;
 }
 
 async function loadMessages() {
@@ -89,8 +89,16 @@ async function loadMessages() {
       if (hasAnyAdminRights()) {
         const delBtn = document.createElement('button');
         delBtn.textContent = '✕';
-        delBtn.title = 'Удалить сообщение';
-        delBtn.className = 'anon-del-btn';
+        delBtn.style.position = 'absolute';
+        delBtn.style.top = '12px';
+        delBtn.style.right = '18px';
+        delBtn.style.background = '#2B2B2B';
+        delBtn.style.color = '#FFFFFF';
+        delBtn.style.border = '1px solid #555555';
+        delBtn.style.borderRadius = '50%';
+        delBtn.style.width = '28px';
+        delBtn.style.height = '28px';
+        delBtn.style.cursor = 'pointer';
         delBtn.onclick = () => deleteMessage(item.id);
         pill.appendChild(delBtn);
       }
@@ -105,7 +113,6 @@ async function loadMessages() {
 async function deleteMessage(id) {
   if (!hasAnyAdminRights()) return;
   if (!confirm('Удалить это сообщение?')) return;
-
   try {
     const res = await fetch(API_URL + '?id=eq.' + id, {
       method: 'DELETE',
@@ -126,7 +133,6 @@ form.addEventListener('submit', async function(e) {
   const text = input.value.trim();
   if (!text) return;
 
-  // Проверка КД 24 часа для обычных пользователей
   if (!hasAnyAdminRights()) {
     const lastSent = Number(localStorage.getItem('wersus_anon_last_sent') || 0);
     const now = Date.now();
@@ -136,7 +142,7 @@ form.addEventListener('submit', async function(e) {
       const remaining = COOLDOWN_MS - diff;
       const hours = Math.floor(remaining / (1000 * 60 * 60));
       const minutes = Math.floor((remaining % (1000 * 60 * 60)) / (1000 * 60));
-      alert(`КД на отправку: следующее сообщение можно написать через ${hours} ч. ${minutes} мин.`);
+      alert('КД на отправку: следующее сообщение можно написать через ' + hours + ' ч. ' + minutes + ' мин.');
       return;
     }
   }
